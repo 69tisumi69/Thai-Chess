@@ -1,0 +1,4 @@
+const E=require('../src/engine.js')(JSON.parse(require('fs').readFileSync(__dirname+'/../src/weights.json')));
+function run(name,f,ms){E.load(f);E.clearTT();let cs=E.updateCount(null,1),k=0,res='';while(1){const L=E.legal();if(!L.length){res=E.inCheck()?'MATE':'stalemate';break}if(E.insufficient()){res='insuf';break}if(cs&&cs.n>cs.limit){res='count draw';break}if(E.repeats()>=3){res='rep';break}
+ const s=E.turn;const r=E.think({ms,...E.countRem(cs)});E.make(r.move);k++;cs=E.updateCount(cs,s)}console.log(name,res,'plies',k,'count',cs&&cs.n+'/'+cs.limit)}
+run('R','3k4/8/8/8/8/8/8/K6R w',400);run('RR','3k4/8/8/8/8/8/8/K5RR w',400);run('RM','3k4/8/8/8/8/8/8/K5MR w',400);run('SS','3k4/8/8/8/8/8/8/K5SS w',400);run('SM','3k4/8/8/8/8/8/8/K5SM w',400);run('NN','3k4/8/8/8/8/8/8/K5NN w',400);run('NM','3k4/8/8/8/8/8/8/K5NM w',400);run('MMM','3k4/8/8/8/8/8/8/K4MMM w',400);run('RSvM','3k4/3m4/8/8/8/8/8/K5SR w',400);

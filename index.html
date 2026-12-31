@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>หมากรุกไทย</title>
+<meta name="claude:search" content="เกมหมากรุกไทย (Makruk, Thai chess) เล่นกับบอท 5 ระดับ ตั้งแต่หัดเดินถึงเซียน บนกระดานไม้สักกรอบลงรักปิดทองพื้นแดงชาด มีคำใบ้ ย้อนตา กลับกระดาน บันทึกตาเดิน นับศักดิ์กระดานและศักดิ์หมากอัตโนมัติ มีแท็บสถิติผู้เล่น ดูเกมเก่าพร้อมจุดที่พลาด และแท็บวิธีเล่น เล่นได้ทั้งคอม แท็บเล็ต และมือถือ">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Srisakdi:wght@700&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+/* แดงชาด + ทองคำเปลว + ไม้สัก, เขียวปีกแมลงทับเป็นสีเน้น — ชุดสีเดียวทุกธีม */
+:root{--bg:#6f0e1b;--deep:#4a0711;--ink:#fff3dc;--soft:#f0c9b0;--gold:#f2c14e;--jade:#0b7f72;--lac:#1d0d0c;--teak:#d39a57;--line:#5b3115}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,'Noto Sans Thai',Thonburi,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Srisakdi,Sarabun,serif;font-weight:700;line-height:1.15;margin:0;color:var(--gold)}
+button{font:600 16px/1.2 Sarabun,sans-serif;color:var(--ink);background:var(--deep);border:1px solid #a3513f;border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--gold)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--gold);color:#3a0a08;border-color:var(--gold)}
+button[aria-pressed=true]{background:var(--jade);border-color:#4fc7b6;color:#fff}
+:focus-visible{outline:3px solid #7fe3d3;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{--b:min(100vw - 24px,560px);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;padding:10px 12px 28px;
+ background:radial-gradient(120% 70% at 50% 0,#97202a 0,transparent 70%),var(--pat,none)}
+#top{width:var(--b);display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:34px}
+nav{display:flex;flex:none;background:var(--deep);border-radius:12px;padding:3px}
+nav a{color:var(--soft);text-decoration:none;font-weight:600;min-height:42px;padding:0 13px;border-radius:9px;display:flex;align-items:center;white-space:nowrap}
+nav a[aria-current]{background:var(--jade);color:#fff}h1{white-space:nowrap}
+.sub #app{display:block;min-height:0;padding-bottom:14px}.sub #top{width:min(100%,1160px);margin-inline:auto}
+.sub #opt,.sub .who,.sub #frame,.sub #side{display:none}body:not(.rules) #how,body:not(.stats) #st{display:none}
+@media(max-width:480px){h1{font-size:clamp(25px,7.4vw,32px)}#top{gap:8px}nav a{padding:0 9px;font-size:15px}}
+@media(max-width:380px){nav a{padding:0 8px;font-size:15px}}
+.who{width:var(--b);display:flex;align-items:center;gap:10px;min-height:34px;font-weight:600}
+.who i{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold);flex:none}
+.who .cap{display:flex;margin-inline-start:auto;height:30px;padding-inline-start:16px;overflow:hidden}
+.who .cap svg{width:26px;height:30px;margin-inline-start:-15px;flex:none}.who>span:nth-child(2){white-space:nowrap}
+.who.on{color:var(--gold)}
+#frame{width:var(--b);aspect-ratio:1;background:linear-gradient(160deg,#3a1a15,var(--lac) 45%);border-radius:12px;padding:calc(var(--b)*.045);position:relative;
+ box-shadow:0 0 0 2px var(--gold),0 0 0 6px var(--lac),0 18px 30px -8px #2a0307}
+#frame::before{content:'';position:absolute;inset:calc(var(--b)*.036);border:1.5px solid var(--gold);border-radius:3px;pointer-events:none}
+#board{position:relative;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;
+ background:repeating-linear-gradient(94deg,#0000 0 9px,#a3682f2b 10px 11px,#0000 13px 23px,#f3c98a26 24px 26px),linear-gradient(120deg,#dfab69,#c98c48)}
+#sq{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
+#sq button{all:unset;box-sizing:border-box;border:1px solid var(--line);cursor:pointer;position:relative}
+#sq button:focus-visible{outline:3px solid #05483f;outline-offset:-3px;z-index:1}
+#sq .last{background:#0b7f7242}#sq .sel{background:#0b7f72a8}#sq .hint{box-shadow:inset 0 0 0 4px #0b7f72}
+#sq .chk{background:radial-gradient(circle,#e01212 20%,#e0121200 72%)}
+#sq .to::after{content:'';position:absolute;inset:36%;border-radius:50%;background:#075a50}
+#sq .to.hit::after{inset:5%;background:none;border:4px solid #075a50}
+#pcs{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;transition:transform .2s ease-out}
+.pc.drag{transition:none;z-index:5}.pc svg{display:block;width:100%;height:100%;overflow:visible}
+.pc b{display:none;position:absolute;left:50%;bottom:1%;transform:translateX(-50%);font:700 clamp(10px,calc(var(--b)*.021),13px)/1.25 Sarabun,sans-serif;background:#fff3dc;color:#3a0a08;border-radius:4px;padding:0 4px;white-space:nowrap}
+.pc.k b{background:#1d0d0c;color:#ffe9b8}.names .pc b{display:block}.names .pc svg{transform:translateY(-12%) scale(.88)}
+.crd{position:absolute;color:var(--gold);font:600 clamp(11px,calc(var(--b)*.024),14px)/1 Sarabun,sans-serif;display:flex;justify-content:space-around}
+#fl{left:4.5%;right:4.5%;bottom:0;height:3.6%;align-items:center}#rk{top:4.5%;bottom:4.5%;left:0;width:3.6%;flex-direction:column;align-items:center}
+#side{width:var(--b);display:grid;gap:12px;align-content:start}
+#msg{background:var(--deep);border-radius:12px;padding:10px 14px;min-height:62px;display:grid;align-content:center}
+@media(max-width:559px){#msg{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 10px;min-height:46px;padding-block:8px}}
+#msg strong{font-size:18px;line-height:1.35}#msg span{color:var(--soft);font-size:15px}
+#msg.end{background:var(--gold)}#msg.end *{color:#3a0a08}
+[hidden]{display:none!important}.row{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.row button{padding-inline:4px;font-size:15px}
+#askb{border:1.5px solid var(--gold);border-radius:12px;padding:12px 14px}#askb p{margin:0 0 10px;font-size:15px}#askb[hidden]{display:none}
+#act button{font-size:14px;padding-inline:1px}
+#opt{position:relative;width:var(--b);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}#opt label{font-weight:600;font-size:15px}#stat{font-size:15px;color:var(--soft)}
+#set-b{display:flex;align-items:center;justify-content:space-between;text-align:start}#set-b::after{content:'';width:9px;height:9px;border:solid var(--gold);border-width:0 2.4px 2.4px 0;transform:translateY(-3px) rotate(45deg);margin-inline-end:3px}#set-b[aria-expanded=true]{border-color:var(--gold)}#set-b[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#menu{position:absolute;z-index:9;top:52px;right:0;width:min(100%,300px);background:#380409;border:1.5px solid var(--gold);border-radius:12px;padding:12px;display:grid;gap:8px;box-shadow:0 14px 28px #1a0104cc;scroll-margin:12px}#menu[hidden]{display:none}
+.sw{display:flex;align-items:center;justify-content:space-between;background:none;border-color:transparent;padding-inline:2px}.sw::after{content:'';flex:none;width:46px;height:26px;border-radius:13px;background:radial-gradient(circle at 13px 50%,#fff3dc 9px,#0000 10px),#7d4a40}.sw[aria-checked=true]::after{background:radial-gradient(circle at 33px 50%,#fff3dc 9px,#0000 10px),#12a190}
+select{appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:8px 34px 8px 12px;font:600 16px/1.3 Sarabun,sans-serif;color:var(--ink);border:1px solid #a3513f;border-radius:10px;cursor:pointer;text-overflow:ellipsis;
+ background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23f2c14e' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 12px center}
+select:hover{border-color:var(--gold)}option{background:#4a0711;color:#fff3dc}
+#mv{list-style:none;margin:0;padding:6px 8px;height:136px;overflow-y:auto;background:var(--deep);border-radius:12px;display:grid;grid-template-columns:34px 1fr 1fr;align-content:start;font-size:15px}
+#mv li{display:contents}#mv span{padding:6px 4px;color:var(--soft)}#mv button{min-height:34px;padding:2px 6px;font-size:15px;font-weight:400;background:none;border:0;text-align:start;border-radius:6px}
+#mv button.cur{background:var(--jade);font-weight:700}#mv p{grid-column:1/-1;margin:8px 4px;color:var(--soft)}
+@media(min-width:760px) and (orientation:portrait){#app{--b:min(100vw - 48px,100vh - 440px,860px)}h1{font-size:42px}#mv{height:170px}}
+@media(min-width:760px) and (orientation:landscape){
+ #app{--b:min(100vw - 380px,100vh - 190px,780px);--b:min(100vw - 380px,100dvh - 190px,780px);grid-template-columns:var(--b) minmax(280px,360px);justify-content:center;column-gap:36px;padding:16px 24px 32px;min-height:100vh;align-content:center;grid-template-rows:auto auto auto auto}
+ #top{grid-column:1;grid-row:1}#opt{grid-column:2;grid-row:1;width:100%;align-self:center}#w1{grid-row:2}#frame{grid-row:3}#w0{grid-row:4}#side{grid-column:2;grid-row:2/5;width:100%;align-content:stretch;grid-template-rows:none;grid-auto-rows:auto}
+ #side{display:flex;flex-direction:column}#mv{flex:1 1 136px;height:auto;min-height:136px;contain:size}h1{font-size:42px}
+}
+dialog{border:2px solid var(--gold);border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:#2a0307c4}dialog h2{font-size:30px;margin-bottom:12px}dialog .row{margin-bottom:10px}
+dialog .pick{display:grid;justify-items:center;gap:2px;padding:8px}dialog .pick svg{width:64px;height:64px}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ #app{--b:min(100vh - 28px,54vw);--b:min(100dvh - 28px,54vw);grid-template-columns:var(--b) minmax(0,360px);grid-template-rows:auto auto auto;column-gap:22px;row-gap:8px;padding:14px 16px;min-height:0;justify-content:center;align-content:start}
+ #frame{grid-column:1;grid-row:1/4}#opt{grid-column:2;grid-row:2;width:100%}#top{grid-column:2;grid-row:1;width:100%}#side{grid-column:2;grid-row:3;width:100%;gap:8px;grid-template-rows:none}.who{display:none}h1{font-size:26px}#mv{flex:none;height:120px;min-height:0;contain:none}
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<main id="app">
+ <header id="top"><h1>หมากรุกไทย</h1><nav aria-label="หน้า"><a href="#play">เล่น</a><a href="#stats">สถิติ</a><a href="#rules">วิธีเล่น</a></nav></header>
+ <div id="opt"><select id="lv" aria-label="ระดับบอท"></select><button id="set-b" aria-expanded="false" aria-controls="menu">ตั้งค่า</button>
+   <div id="menu" hidden><label for="sty">แบบตัวหมาก</label><select id="sty"></select><button class="sw" id="snd" role="switch">เสียงเดินหมาก</button><button class="sw" id="flip" role="switch">กลับด้านกระดาน</button></div></div>
+ <div class="who" id="w1"></div>
+ <div id="frame"><div id="board"><div id="sq"></div><div id="pcs"></div></div><div class="crd" id="fl"></div><div class="crd" id="rk"></div></div>
+ <div class="who" id="w0"></div>
+ <section id="side">
+  <div id="msg" aria-live="polite"><strong></strong><span></span></div>
+  <button class="go" id="back" hidden>กลับไปเกมปัจจุบัน</button>
+  <div id="askb" hidden><p>ให้เจ้าของเกมใช้บันทึกเกมที่คุณเล่นจบแล้ว ไปปรับบอทให้เก่งขึ้นไหม? ส่งเฉพาะตาเดิน เวลาคิด ผลเกม และชื่อเล่นถ้าคุณตั้งไว้</p><div class="row"><button class="go" id="yes">อนุญาต</button><button id="no">ไม่ส่ง</button></div></div>
+  <div class="row" id="act"><button class="go" id="new">เกมใหม่</button><button id="undo">ย้อนตา</button><button id="hint">คำใบ้</button><button id="give">ยอมแพ้</button></div>
+  <span id="stat"></span>
+  <div class="row"><button id="prev" aria-label="ดูตาก่อนหน้า">◀ ก่อน</button><button id="next" aria-label="ดูตาถัดไป">ถัดไป ▶</button></div>
+  <ol id="mv" aria-label="บันทึกตาเดิน"></ol>
+ </section>
+</main>
+<style>
+#how{background:var(--deep);padding:36px max(5vw,16px) 48px}#how>*{max-width:1160px;margin-inline:auto}
+#how h2{font-size:34px;margin-bottom:18px}
+#walk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 28px}
+#walk div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:center}#walk p{margin:0}#walk b{color:var(--gold);font-size:19px}
+#walk svg{width:116px;height:116px;background:var(--teak);border-radius:4px}
+#cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 40px;}#how .mt{margin-top:40px}
+#set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 36px;align-items:center;margin-bottom:40px}#set p{margin:0 0 10px;max-width:60ch}#setb>svg{display:block;width:100%;max-width:440px;margin-inline:auto;background:var(--teak);border:6px solid var(--lac);outline:2px solid var(--gold);border-radius:4px}#cnt h3{margin:0 0 6px;color:var(--gold);font-size:20px}#cnt p{margin:0}
+#cnt dl{display:grid;grid-template-columns:1fr auto;margin:0}#cnt dt,#cnt dd{margin:0;padding:5px 0;border-bottom:1px solid #a3513f66}#cnt dd{font-weight:700;color:var(--gold)}
+</style>
+<style>
+#st{background:var(--deep);padding:30px max(5vw,16px) 56px;min-height:calc(100vh - 70px)}#st>div{max-width:1160px;margin-inline:auto}
+#st h2{font-size:32px;margin-bottom:14px}#st p{margin:0;color:var(--soft)}
+#sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:34px 48px}
+#big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:22px}#big b{display:block;font-size:32px;line-height:1.1;color:var(--gold)}#big span{font-size:14px;color:var(--soft)}
+.lvb{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 10px;align-items:center;margin-bottom:12px}.lvb div{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#6b1c22}.lvb i{height:100%}.lvb small{grid-column:2;font-size:14px;color:var(--soft)}
+#log{list-style:none;margin:0;padding:0}#log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #a3513f66}#log b.w{color:#5fd6c4}#log b.l{color:#ff9c86}#log b.d{color:var(--gold)}#log small{display:block;font-size:14px;color:var(--soft)}#log button{font-size:14px;padding:6px 10px}
+#st label{display:block;font-weight:600;margin-bottom:5px}#nick{width:100%;max-width:340px;min-height:46px;padding:8px 12px;font:16px Sarabun,sans-serif;color:var(--ink);background:#380409;border:1px solid #a3513f;border-radius:10px}#st .sw{width:100%;max-width:340px;margin-top:8px}#shn{font-size:15px;max-width:60ch}
+</style>
+<section id="st"><div id="sg"><div><h2>ผลงานของคุณ</h2><div id="big"></div><div id="lvs"></div></div>
+ <div><h2>เกมล่าสุด</h2><ul id="log"></ul></div>
+ <div><h2>ผู้เล่น</h2><label for="nick">ชื่อเล่น (ไม่ใส่ก็ได้)</label><input id="nick" maxlength="24" autocomplete="off"><button class="sw" id="shr" role="switch">ส่งบันทึกเกมให้เจ้าของเกม</button><p id="shn"></p></div></div></section>
+<section id="how"><div id="set"><div id="setb"></div><div><h2>ตั้งกระดาน</h2><p>แถวหลังเรียงจากริมเข้าใน เรือ ม้า โคน แล้วเป็นขุนกับเม็ด เบี้ยทั้งแปดตั้งที่แถวที่สาม ขุนของแต่ละฝ่ายอยู่ทางซ้ายมือของตัวเอง ขุนจึงไม่ได้ตั้งตรงกัน ฝ่ายขาวเดินก่อน แล้วสลับกันเดินฝ่ายละตา</p><p>ในเกมนี้ แตะตัวหมากแล้วแตะช่องปลายทาง หรือลากไปวางก็ได้ จุดเขียวคือช่องที่เดินได้ วงแหวนเขียวคือหมากที่กินได้</p></div></div>
+ <h2>วิธีเดินหมาก</h2><div id="walk"></div><h2 class="mt">การจบเกมและการนับศักดิ์</h2>
+ <div id="cnt"><div><h3>แพ้ ชนะ เสมอ</h3><p>รุกจนคือชนะ เบี้ยเดินถึงแถวที่หกนับจากฝั่งตัวเองจะหงายเป็นเบี้ยหงาย เดินเหมือนเม็ด หากฝ่ายที่ถึงตาไม่มีตาเดินและไม่ถูกรุก (อับ) หรือเกิดตำแหน่งเดิมซ้ำสามครั้ง ถือว่าเสมอ</p></div>
+ <div><h3>ศักดิ์กระดาน</h3><p>เมื่อไม่มีเบี้ยคว่ำเหลือบนกระดาน ฝ่ายที่เป็นรองเริ่มนับ 1 ถ้านับเกิน 64 แล้วยังไม่จน ถือว่าเสมอ เกมนี้นับให้อัตโนมัติ</p></div>
+ <div><h3>ศักดิ์หมาก</h3><p>เมื่อเบี้ยคว่ำหมดและฝ่ายหนึ่งเหลือขุนตัวเดียว ให้นับต่อจากจำนวนหมากทั้งหมดบนกระดาน ต้องไล่ให้จนภายใน</p>
+ <dl><dt>เรือ 2 ลำ</dt><dd>8</dd><dt>เรือ 1 ลำ</dt><dd>16</dd><dt>โคน 2 ตัว</dt><dd>22</dd><dt>ม้า 2 ตัว</dt><dd>32</dd><dt>โคน 1 ตัว</dt><dd>44</dd><dt>ม้า 1 ตัว หรือเม็ดล้วน</dt><dd>64</dd></dl></div></div>
+</section>
+<dialog id="dlg"><h2>เริ่มเกมใหม่</h2><div class="row"><button class="pick" data-s="0"></button><button class="pick" data-s="1"></button></div><div class="row"><button data-s="2">สุ่มฝ่าย</button><button id="cx">เล่นเกมเดิมต่อ</button></div></dialog>
+<script>
+// ===== เอนจินหมากรุกไทย (กติกา + การค้นหา) =====
+// ตา 0..63 = แถว*8+คอลัมน์ (ก๑ = 0), ฝ่าย 0 = ขาว 1 = ดำ
+// ตัวหมาก 1 เบี้ย 2 เม็ด 3 โคน 4 ม้า 5 เรือ 6 ขุน, ฝ่ายดำบวก 8
+function MakrukEngine(weights) {
+  const P = 1, M = 2, S = 3, N = 4, R = 5, K = 6;
+  const START = 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w';
+  const LET = '.PMSNRK';
+  const MATE = 30000, MATEB = 29000, INF = 32000, MAXPLY = 100;
+  // ---------- ตารางล่วงหน้า ----------
+  const bd = new Int8Array(65);
+  const NMAX = 9;
+  const leap = {};                       // leap[ชนิด*2+ฝ่าย] = รายการตาเดิน ปิดท้ายด้วย -1
+  function mk(ds) {
+    const t = new Int8Array(64 * NMAX).fill(-1);
+    for (let s = 0; s < 64; s++) {
+      let n = 0;
+      for (const [dr, df] of ds) {
+        const r = (s >> 3) + dr, f = (s & 7) + df;
+        if (r >= 0 && r < 8 && f >= 0 && f < 8) t[s * NMAX + n++] = r * 8 + f;
+      }
+    }
+    return t;
+  }
+  const diag = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const TM = mk(diag), TS = [mk([...diag, [1, 0]]), mk([...diag, [-1, 0]])];
+  const TN = mk([[2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]]);
+  const TK = mk([...diag, [1, 0], [-1, 0], [0, 1], [0, -1]]);
+  const tblOf = [null, null, TM, null, TN, null, TK];
+  const RAY = new Int8Array(64 * 4 * 8).fill(-1);
+  for (let s = 0; s < 64; s++) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, df], d) => {
+    let r = (s >> 3) + dr, f = (s & 7) + df, n = 0;
+    while (r >= 0 && r < 8 && f >= 0 && f < 8) { RAY[(s * 4 + d) * 8 + n++] = r * 8 + f; r += dr; f += df; }
+  });
+  // ตาที่เบี้ยฝ่าย c ยืนแล้วกินมาถึงตานี้ได้ (64 = ไม่มี)
+  const PF = [new Int8Array(128).fill(64), new Int8Array(128).fill(64)];
+  for (let s = 0; s < 64; s++) for (let c = 0; c < 2; c++) {
+    const r = (s >> 3) + (c ? 1 : -1), f = s & 7;
+    if (r >= 0 && r < 8) { if (f > 0) PF[c][s * 2] = r * 8 + f - 1; if (f < 7) PF[c][s * 2 + 1] = r * 8 + f + 1; }
+  }
+  const DIST = new Int8Array(4096);
+  for (let a = 0; a < 64; a++) for (let b = 0; b < 64; b++)
+    DIST[a * 64 + b] = Math.max(Math.abs((a >> 3) - (b >> 3)), Math.abs((a & 7) - (b & 7)));
+  let seed = 0x1a2b3c4d;
+  const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed | 0; };
+  const Z1 = new Int32Array(16 * 64), Z2 = new Int32Array(16 * 64);
+  for (let i = 0; i < 1024; i++) { Z1[i] = rnd(); Z2[i] = rnd(); }
+  const ZS1 = rnd(), ZS2 = rnd();
+
+  // ---------- น้ำหนักประเมินตำแหน่ง ----------
+  const NX = 32, NF = 192 + NX, X = 192;
+  const WM = new Float64Array(NF), WE = new Float64Array(NF);
+  const PM = new Int32Array(16 * 64), PE = new Int32Array(16 * 64);
+  const PH = [0, 0, 1, 2, 2, 4, 0], PHMAX = 34;
+  const VAL = [0, 90, 190, 270, 350, 560, 10000];
+  function setWeights(w) {
+    for (let i = 0; i < NF; i++) { WM[i] = w[i]; WE[i] = w[NF + i]; }
+    for (let t = 1; t <= 6; t++) for (let s = 0; s < 64; s++) {
+      const f = s & 7, i = (t - 1) * 32 + (s >> 3) * 4 + (f < 4 ? f : 7 - f);
+      PM[t * 64 + s] = WM[i]; PE[t * 64 + s] = WE[i];
+      const b = (t + 8) * 64 + (s ^ 56);
+      PM[b] = -WM[i]; PE[b] = -WE[i];
+    }
+  }
+  function defaultWeights() {
+    const w = new Array(NF * 2).fill(0);
+    for (let t = 1; t < 6; t++) for (let s = 0; s < 32; s++) {
+      const r = s >> 2, f = s & 3, c = f * 4 + (3 - Math.abs(r - 3.5)) * 4 - 8;
+      w[(t - 1) * 32 + s] = w[NF + (t - 1) * 32 + s] = VAL[t] + (t == 5 ? 0 : c);
+    }
+    w[X] = w[NF + X] = 4; w[X + 1] = w[NF + X + 1] = 4;
+    return w;
+  }
+  setWeights(weights || defaultWeights());
+
+  // ---------- สถานะกระดาน ----------
+  const pl = new Int8Array(32), pi = new Int8Array(65), cnt = [0, 0], ks = [0, 0];
+  let stm = 0, k1 = 0, k2 = 0, mg = 0, eg = 0, ph = 0, npawn = 0;
+  let hp = 0;
+  const HN = 2048;
+  const H1 = new Int32Array(HN), H2 = new Int32Array(HN), HI = new Int16Array(HN), HM = new Int32Array(HN);
+  let irr = 0;                                      // จำนวนตาตั้งแต่กิน/เดินเบี้ยล่าสุด
+
+  function put(p, s) {
+    const c = p >> 3, i = c * 16 + cnt[c]++;
+    bd[s] = p; pl[i] = s; pi[s] = i;
+    const z = p * 64 + s; k1 ^= Z1[z]; k2 ^= Z2[z]; mg += PM[z]; eg += PE[z]; ph += PH[p & 7];
+    if ((p & 7) === K) ks[c] = s; else if ((p & 7) === P) npawn++;
+  }
+  function take(s) {
+    const p = bd[s], c = p >> 3, i = pi[s], last = c * 16 + --cnt[c], ls = pl[last];
+    pl[i] = ls; pi[ls] = i; bd[s] = 0;
+    const z = p * 64 + s; k1 ^= Z1[z]; k2 ^= Z2[z]; mg -= PM[z]; eg -= PE[z]; ph -= PH[p & 7];
+    if ((p & 7) === P) npawn--;
+  }
+  function slide(a, b) {
+    const p = bd[a], i = pi[a], za = p * 64 + a, zb = p * 64 + b;
+    bd[a] = 0; bd[b] = p; pl[i] = b; pi[b] = i;
+    k1 ^= Z1[za] ^ Z1[zb]; k2 ^= Z2[za] ^ Z2[zb];
+    mg += PM[zb] - PM[za]; eg += PE[zb] - PE[za];
+    if ((p & 7) === K) ks[p >> 3] = b;
+  }
+  function load(fen) {
+    bd.fill(0); cnt[0] = cnt[1] = 0; k1 = k2 = mg = eg = ph = npawn = hp = irr = 0;
+    const [b, t] = fen.split(' ');
+    b.split('/').forEach((row, i) => {
+      let f = 0;
+      for (const ch of row) {
+        if (ch >= '1' && ch <= '8') f += +ch;
+        else if (ch !== '~') { const u = ch.toUpperCase(); put(LET.indexOf(u) + (ch === u ? 0 : 8), (7 - i) * 8 + f++); }
+      }
+    });
+    stm = t === 'b' ? 1 : 0;
+    if (stm) { k1 ^= ZS1; k2 ^= ZS2; }
+  }
+  function fen() {
+    let o = '';
+    for (let r = 7; r >= 0; r--) {
+      let e = 0;
+      for (let f = 0; f < 8; f++) {
+        const p = bd[r * 8 + f];
+        if (!p) e++; else { if (e) o += e; e = 0; const c = LET[p & 7]; o += p > 8 ? c.toLowerCase() : c; }
+      }
+      if (e) o += e; if (r) o += '/';
+    }
+    return o + (stm ? ' b' : ' w');
+  }
+  // ตาเดิน: from | to<<6 | cap<<12 | promo<<16
+  function make(m) {
+    const a = m & 63, b = (m >> 6) & 63, cap = (m >> 12) & 15;
+    H1[hp] = k1; H2[hp] = k2; HI[hp] = irr; HM[hp++] = m;
+    irr = cap || (bd[a] & 7) === P ? 0 : irr + 1;
+    if (cap) take(b);
+    if (m >> 16) { take(a); put(M + stm * 8, b); } else slide(a, b);
+    stm ^= 1; k1 ^= ZS1; k2 ^= ZS2;
+  }
+  function unmake() {
+    const m = HM[--hp], a = m & 63, b = (m >> 6) & 63, cap = (m >> 12) & 15;
+    stm ^= 1;
+    if (m >> 16) { take(b); put(P + stm * 8, a); } else slide(b, a);
+    if (cap) put(cap, b);
+    k1 = H1[hp]; k2 = H2[hp]; irr = HI[hp];
+  }
+  function attacked(s, by) {
+    const o = by * 8, F = PF[by];
+    if (bd[F[s * 2]] === P + o || bd[F[s * 2 + 1]] === P + o) return true;
+    let i, t, q;
+    for (i = s * NMAX; (t = TN[i]) >= 0; i++) if (bd[t] === N + o) return true;
+    const Ts = TS[by ^ 1];
+    for (i = s * NMAX; (t = Ts[i]) >= 0; i++) if (bd[t] === S + o) return true;
+    for (i = s * NMAX; (t = TM[i]) >= 0; i++) if (bd[t] === M + o) return true;
+    if (DIST[s * 64 + ks[by]] === 1) return true;
+    for (let d = 0; d < 4; d++)
+      for (i = (s * 4 + d) * 8; i < (s * 4 + d) * 8 + 8 && (t = RAY[i]) >= 0; i++)
+        if ((q = bd[t])) { if (q === R + o) return true; break; }
+    return false;
+  }
+  const inCheck = () => attacked(ks[stm], stm ^ 1);
+
+  function gen(out, n, capsOnly) {
+    const c = stm, o = c * 8, up = c ? -8 : 8, pr = c ? 2 : 5;
+    for (let j = c * 16, e = j + cnt[c]; j < e; j++) {
+      const s = pl[j], t = bd[s] & 7;
+      let q, d, i;
+      if (t === P) {
+        d = s + up;
+        const f = s & 7, pf = (d >> 3) === pr ? 65536 : 0;
+        if (d >= 0 && d < 64) {
+          if (!bd[d] && (!capsOnly || pf)) out[n++] = s | d << 6 | pf;
+          if (f > 0 && (q = bd[d - 1]) && q >> 3 !== c) out[n++] = s | (d - 1) << 6 | q << 12 | pf;
+          if (f < 7 && (q = bd[d + 1]) && q >> 3 !== c) out[n++] = s | (d + 1) << 6 | q << 12 | pf;
+        }
+      } else if (t === R) {
+        for (let x = 0; x < 4; x++)
+          for (i = (s * 4 + x) * 8, d = i + 8; i < d && RAY[i] >= 0; i++) {
+            const b = RAY[i]; q = bd[b];
+            if (!q) { if (!capsOnly) out[n++] = s | b << 6; }
+            else { if (q >> 3 !== c) out[n++] = s | b << 6 | q << 12; break; }
+          }
+      } else {
+        const T = t === S ? TS[c] : tblOf[t];
+        for (i = s * NMAX; (d = T[i]) >= 0; i++) {
+          q = bd[d];
+          if (!q) { if (!capsOnly) out[n++] = s | d << 6; }
+          else if (q >> 3 !== c) out[n++] = s | d << 6 | q << 12;
+        }
+      }
+    }
+    return n;
+  }
+  function legal() {
+    const o = [], n = gen(o, 0, false), r = [];
+    for (let i = 0; i < n; i++) { make(o[i]); if (!attacked(ks[stm ^ 1], stm)) r.push(o[i]); unmake(); }
+    return r;
+  }
+  function perft(d) {
+    const l = legal(); if (d === 1) return l.length;
+    let n = 0; for (const m of l) { make(m); n += perft(d - 1); unmake(); } return n;
+  }
+
+  // ---------- แลกหมาก (SEE) ----------
+  function least(s, by) {
+    const o = by * 8, F = PF[by]; let i, t, q;
+    if (bd[F[s * 2]] === P + o) return F[s * 2];
+    if (bd[F[s * 2 + 1]] === P + o) return F[s * 2 + 1];
+    for (i = s * NMAX; (t = TM[i]) >= 0; i++) if (bd[t] === M + o) return t;
+    const Ts = TS[by ^ 1];
+    for (i = s * NMAX; (t = Ts[i]) >= 0; i++) if (bd[t] === S + o) return t;
+    for (i = s * NMAX; (t = TN[i]) >= 0; i++) if (bd[t] === N + o) return t;
+    for (let d = 0; d < 4; d++)
+      for (i = (s * 4 + d) * 8, q = i + 8; i < q && (t = RAY[i]) >= 0; i++)
+        if (bd[t]) { if (bd[t] === R + o) return t; break; }
+    if (DIST[s * 64 + ks[by]] === 1 && bd[ks[by]] === K + o) return ks[by];
+    return -1;
+  }
+  const gain = new Int32Array(34), ssq = new Int8Array(34), spc = new Int8Array(34);
+  function see(m) {
+    let a = m & 63, d = 0, side = stm; const b = (m >> 6) & 63, orig = bd[b];
+    gain[0] = VAL[(m >> 12) & 7] + (m >> 16 ? VAL[M] - VAL[P] : 0);
+    let on = m >> 16 ? VAL[M] : VAL[bd[a] & 7], n = 0;
+    while (a >= 0) {
+      ssq[n] = a; spc[n++] = bd[a]; bd[a] = 0;
+      side ^= 1; a = least(b, side);
+      if (a < 0) break;
+      if ((bd[a] & 7) === K) { const p = bd[a]; bd[a] = 0; const x = least(b, side ^ 1); bd[a] = p; if (x >= 0) break; }
+      d++; gain[d] = on - gain[d - 1]; on = VAL[bd[a] & 7];
+    }
+    while (n--) bd[ssq[n]] = spc[n];
+    bd[b] = orig;
+    while (d) { gain[d - 1] = -Math.max(-gain[d - 1], gain[d]); d--; }
+    return gain[0];
+  }
+
+  // ---------- ประเมินตำแหน่ง ----------
+  function evalWhite() {
+    let mgs = mg, egs = eg;
+    for (let c = 0; c < 2; c++) {
+      const sg = c ? -1 : 1, o = c * 8, x = 8 - o, ek = ks[c ^ 1] * 64, mk_ = ks[c] * 64, up = c ? -8 : 8;
+      const own = PF[c], opp = PF[c ^ 1], op = P + o, xp = P + x;
+      let ka = 0;
+      for (let j = c * 16, e = j + cnt[c]; j < e; j++) {
+        const s = pl[j], t = bd[s] & 7, f = s & 7;
+        let i, d, q, mob = 0, ring = 0;
+        if (t === P) {
+          if (bd[own[s * 2]] === op || bd[own[s * 2 + 1]] === op) { mgs += sg * WM[X + 15]; egs += sg * WE[X + 15]; }
+          if (f < 7 && bd[s + 1] === op) { mgs += sg * WM[X + 16]; egs += sg * WE[X + 16]; }
+          q = bd[s + up];
+          if (q && q >> 3 !== c) { mgs += sg * WM[X + 18]; egs += sg * WE[X + 18]; }
+          if (DIST[mk_ + s] <= 1) { mgs += sg * WM[X + 22]; egs += sg * WE[X + 22]; }
+          let near = 0, foe = 0;
+          for (d = s + up; d >= 0 && d < 64; d += up) {
+            if (bd[d] === xp || (f > 0 && bd[d - 1] === xp) || (f < 7 && bd[d + 1] === xp)) { foe = 1; break; }
+          }
+          if (!foe) { mgs += sg * WM[X + 30]; egs += sg * WE[X + 30]; }
+          for (d = f; d < 64; d += 8) if ((f > 0 && bd[d - 1] === op) || (f < 7 && bd[d + 1] === op)) { near = 1; break; }
+          if (!near) { mgs += sg * WM[X + 17]; egs += sg * WE[X + 17]; }
+          continue;
+        }
+        if (t === K) continue;
+        const pro = bd[own[s * 2]] === op || bd[own[s * 2 + 1]] === op;
+        const hit = bd[opp[s * 2]] === xp || bd[opp[s * 2 + 1]] === xp;
+        if (t === R) {
+          for (let y = 0; y < 4; y++)
+            for (i = (s * 4 + y) * 8, d = i + 8; i < d && RAY[i] >= 0; i++) {
+              const b = RAY[i]; if (DIST[ek + b] <= 1) ring++;
+              if (bd[b]) break; mob++;
+            }
+          mgs += sg * mob * WM[X]; egs += sg * mob * WE[X];
+          let a = 0, z = 0;
+          for (d = f; d < 64; d += 8) { if (bd[d] === op) a = 1; else if (bd[d] === xp) z = 1; }
+          if (!a) { mgs += sg * WM[X + 20]; egs += sg * WE[X + 20]; if (!z) { mgs += sg * WM[X + 21]; egs += sg * WE[X + 21]; } }
+          if (hit) { mgs += sg * WM[X + 7]; egs += sg * WE[X + 7]; }
+          mgs += sg * ring * WM[X + 11]; egs += sg * ring * WE[X + 11];
+          mgs += sg * DIST[ek + s] * WM[X + 26]; egs += sg * DIST[ek + s] * WE[X + 26];
+          ka += ring * 2;
+        } else {
+          const T = t === S ? TS[c] : t === N ? TN : TM;
+          for (i = s * NMAX; (d = T[i]) >= 0; i++) {
+            if (DIST[ek + d] <= 1) ring++;
+            q = bd[d];
+            if ((!q || q >> 3 !== c) && bd[opp[d * 2]] !== xp && bd[opp[d * 2 + 1]] !== xp) mob++;
+            if (q === R + x && t !== R) { mgs += sg * WM[X + 29]; egs += sg * WE[X + 29]; }
+          }
+          const y = t === N ? 0 : t === S ? 1 : 2;
+          mgs += sg * mob * WM[X + 1 + y]; egs += sg * mob * WE[X + 1 + y];
+          if (pro) { mgs += sg * WM[X + 4 + y]; egs += sg * WE[X + 4 + y]; }
+          if (hit) { mgs += sg * WM[X + 8 + y]; egs += sg * WE[X + 8 + y]; }
+          mgs += sg * ring * WM[X + 12 + y]; egs += sg * ring * WE[X + 12 + y];
+          mgs += sg * DIST[ek + s] * WM[X + 23 + y]; egs += sg * DIST[ek + s] * WE[X + 23 + y];
+          ka += ring;
+        }
+      }
+      const kq = ka * ka / 4;
+      mgs += sg * kq * WM[X + 28]; egs += sg * kq * WE[X + 28];
+    }
+    const t = stm ? -1 : 1;
+    mgs += t * WM[X + 27]; egs += t * WE[X + 27];
+    const p = ph > PHMAX ? PHMAX : ph;
+    return (mgs * p + egs * (PHMAX - p)) / PHMAX;
+  }
+  const edge = s => { const r = s >> 3, f = s & 7; return Math.max(3 - r, r - 4, 0) + Math.max(3 - f, f - 4, 0); };
+  // ค่าความยากในการไล่จน สรุปจากตารางปลายกระดานที่คำนวณครบทุกตำแหน่ง:
+  // ฝ่ายที่มีโคนต้องต้อนขุนไปขอบบนฝั่งตรงข้าม ส่วนเรือไล่จนได้ทุกขอบ
+  const RC = [27, 28, 27, 25, 20, 14, 7, 0], FC = [0, 2, 5, 6, 6, 5, 2, 0];
+  function bareEval(c) {                              // ฝ่าย c เหลือขุนตัวเดียว
+    const w = c ^ 1, k = ks[c], n = [0, 0, 0, 0, 0, 0, 0]; let v = 0, near = 0;
+    for (let j = w * 16, e = j + cnt[w]; j < e; j++) {
+      const s = pl[j], t = bd[s] & 7; n[t]++; if (t === K) continue;
+      v += VAL[t]; near += (7 - DIST[k * 64 + s]) * (t === R ? 1 : 5);
+    }
+    const o = cnt[w] - 2;                             // จำนวนตัวช่วยนอกจากตัวแรก
+    const win = n[R] || n[P] && (o || n[P] > 1) || n[S] && o || o >= 2;
+    const push = n[S] && !n[R] ? 4 * (33 - RC[w ? 7 - (k >> 3) : k >> 3] - FC[k & 7]) + 20 : edge(k) * 45;
+    return (win ? 1200 : 40) + v * (win ? 1 : 0.2) + push + (7 - DIST[k * 64 + ks[w]]) * 14 + near;
+  }
+  function insufficient() {
+    if (cnt[0] + cnt[1] === 2) return true;
+    if (cnt[0] + cnt[1] === 3) for (let c = 0; c < 2; c++) if (cnt[c] === 2)
+      for (let j = c * 16; j < c * 16 + 2; j++) if ((bd[pl[j]] & 7) === M) return true;
+    return false;
+  }
+  const ec1 = new Int32Array(65536), ec2 = new Int32Array(65536), ecv = new Int32Array(65536);
+  function evaluate() {
+    if (cnt[0] === 1 || cnt[1] === 1) { const v = cnt[0] === 1 ? -bareEval(0) : bareEval(1); return stm ? -v : v; }
+    const h = (k1 >>> 0) & 65535; let v;
+    if (ec1[h] === k1 && ec2[h] === k2) v = ecv[h];
+    else { v = Math.round(evalWhite()); ec1[h] = k1; ec2[h] = k2; ecv[h] = v; }
+    if (rem < 200) v *= 0.35 + 0.65 * Math.max(0, rem - ply) / 128;
+    return Math.round(stm ? -v : v);
+  }
+
+  // ---------- ค้นหา ----------
+  const TB = 20, TS_ = 1 << TB, TMK = TS_ - 1;
+  let tk = null, tk2, td, tm_;
+  function initTT() { if (!tk) { tk = new Int32Array(TS_); tk2 = new Int32Array(TS_); td = new Int32Array(TS_); tm_ = new Int32Array(TS_); } }
+  function clearTT() { if (tk) { tk.fill(0); tk2.fill(0); td.fill(0); tm_.fill(0); } hist.fill(0); cm.fill(0); }
+  const hist = new Int32Array(16 * 64), kill = new Int32Array(MAXPLY * 2 + 8), cm = new Int32Array(16 * 64);
+  const mv = [], sc = [], qt = [], evs = new Int32Array(MAXPLY + 8);
+  for (let i = 0; i < MAXPLY + 8; i++) { mv.push(new Int32Array(200)); sc.push(new Int32Array(200)); qt.push(new Int32Array(200)); }
+  const LMR = new Uint8Array(64 * 64);
+  for (let d = 1; d < 64; d++) for (let m = 1; m < 64; m++) LMR[d * 64 + m] = Math.max(0, Math.floor(0.6 + Math.log(d) * Math.log(m) / 2.1));
+  let ply = 0, nodes = 0, stopAt = 0, maxNodes = 0, stop = false, rem = 9999, remBare = false;
+  const now = () => performance.now();
+
+  function isDraw() {
+    if (irr >= 4) {
+      const lo = hp - irr;
+      for (let i = hp - 4; i >= lo && i >= 0; i -= 2) if (H1[i] === k1 && H2[i] === k2) return true;
+    }
+    return cnt[0] + cnt[1] <= 3 && insufficient();
+  }
+  const countOut = () => ply > rem && (remBare || (cnt[0] > 1 && cnt[1] > 1));
+  function poll() { if ((nodes & 2047) === 0 && (now() > stopAt || nodes > maxNodes)) stop = true; }
+
+  function pick(L, V, i, n) {
+    let b = i; for (let j = i + 1; j < n; j++) if (V[j] > V[b]) b = j;
+    const m = L[b], v = V[b]; L[b] = L[i]; V[b] = V[i]; L[i] = m; V[i] = v; return m;
+  }
+  function qs(al, be) {
+    nodes++; poll(); if (stop) return 0;
+    if (isDraw()) return 0;
+    if (ply >= MAXPLY) return evaluate();
+    const chk = inCheck(); let best = -INF;
+    if (!chk) { best = evaluate(); if (best >= be) return best; if (best > al) al = best; }
+    const L = mv[ply], V = sc[ply], n = gen(L, 0, !chk), st = best;
+    for (let i = 0; i < n; i++) { const m = L[i]; V[i] = VAL[(m >> 12) & 7] * 16 - VAL[bd[m & 63] & 7] + (m >> 16 ? 900 : 0); }
+    let any = false;
+    for (let i = 0; i < n; i++) {
+      const m = pick(L, V, i, n);
+      if (!chk) {
+        if (st + VAL[(m >> 12) & 7] + (m >> 16 ? 80 : 0) + 120 < al) continue;
+        if (VAL[(m >> 12) & 7] < VAL[bd[m & 63] & 7] && see(m) < 0) continue;
+      }
+      make(m); if (attacked(ks[stm ^ 1], stm)) { unmake(); continue; }
+      any = true; ply++; const v = -qs(-be, -al); ply--; unmake();
+      if (stop) return 0;
+      if (v > best) { best = v; if (v > al) { al = v; if (v >= be) break; } }
+    }
+    if (chk && !any) return -MATE + ply;
+    return best;
+  }
+  function search(d, al, be, cut, nul) {
+    if (d <= 0) return qs(al, be);
+    nodes++; poll(); if (stop) return 0;
+    const pv = be - al > 1, chk = inCheck();
+    if (isDraw()) return 0;
+    if (countOut()) return chk && !legal().length ? -MATE + ply : 0;
+    if (ply >= MAXPLY) return evaluate();
+    al = Math.max(al, -MATE + ply); be = Math.min(be, MATE - ply - 1); if (al >= be) return al;
+    const h = k1 & TMK; let tmv = 0;
+    if (tk[h] === k1 && tk2[h] === k2) {
+      tmv = tm_[h];
+      const e = td[h], dd = (e >> 2) & 127, fl = e & 3; let v = e >> 16;
+      if (v > MATEB) v -= ply; else if (v < -MATEB) v += ply;
+      if (!pv && dd >= d && !(Math.abs(v) > MATEB && MATE - Math.abs(v) > rem))
+        if (fl === 3 || (fl === 2 && v >= be) || (fl === 1 && v <= al)) return v;
+    }
+    const c = stm, ev = evs[ply] = chk ? -INF : evaluate(), imp = !chk && ply > 1 && ev > evs[ply - 2];
+    if (!pv && !chk && Math.abs(be) < MATEB) {
+      if (d <= 6 && ev - (imp ? 60 : 85) * d >= be) return ev;
+      if (d <= 2 && ev + 180 * d < al) { const q = qs(al, be); if (q <= al) return q; }
+      if (nul && d >= 3 && ev >= be && cnt[c] > 3 && ph > 4) {
+        H1[hp] = k1; H2[hp] = k2; HI[hp] = irr; HM[hp++] = 0; const oi = irr; irr = 0;
+        stm ^= 1; k1 ^= ZS1; k2 ^= ZS2; ply++;
+        const v = -search(d - 3 - (d >> 2) - Math.min(2, (ev - be) / 150 | 0), -be, -be + 1, !cut, false);
+        ply--; stm ^= 1; k1 ^= ZS1; k2 ^= ZS2; hp--; irr = oi;
+        if (stop) return 0;
+        if (v >= be) return v > MATEB ? be : v;
+      }
+    }
+    if (d >= 5 && !tmv && (pv || cut)) d--;
+    const L = mv[ply], V = sc[ply], Q = qt[ply], n = gen(L, 0, false), kp = ply * 2;
+    const pm = hp ? HM[hp - 1] : 0, cmi = pm ? bd[(pm >> 6) & 63] * 64 + ((pm >> 6) & 63) : 0;
+    for (let i = 0; i < n; i++) {
+      const m = L[i];
+      if (m === tmv) V[i] = 1e9;
+      else if (m >> 12) {
+        const cv = VAL[(m >> 12) & 7], av = VAL[bd[m & 63] & 7];
+        V[i] = (cv >= av || see(m) >= 0 ? 1e8 : -1e8) + cv * 16 - av + (m >> 16 ? 2000 : 0);
+      } else if (m === kill[kp]) V[i] = 9e7; else if (m === kill[kp + 1]) V[i] = 8e7; else if (m === cm[cmi]) V[i] = 7e7;
+      else V[i] = hist[bd[m & 63] * 64 + (m >> 6 & 63)];
+    }
+    let best = -INF, bm = 0, cn = 0, nq = 0; const a0 = al;
+    for (let i = 0; i < n; i++) {
+      const m = pick(L, V, i, n), quiet = !(m >> 12), sv = V[i];
+      if (cn && best > -MATEB && !pv && !chk) {
+        if (quiet) {
+          if (d <= 6 && nq > (imp ? 4 + d * d : 3 + (d * d >> 1))) continue;
+          if (d <= 5 && ev + 90 + 90 * d <= al) continue;
+        } else if (d <= 4 && sv < 0 && see(m) < -80 * d) continue;
+      }
+      const hi = bd[m & 63] * 64 + (m >> 6 & 63);
+      make(m); if (attacked(ks[c], c ^ 1)) { unmake(); continue; }
+      cn++; ply++;
+      const gc = inCheck(), nd = d - 1 + (gc && (sv > -1e7) ? 1 : 0);
+      let v;
+      if (cn === 1) v = -search(nd, -be, -al, false, true);
+      else {
+        let r = 0;
+        if (d >= 3 && cn > (pv ? 3 : 1) && (quiet || sv < 0)) {
+          r = LMR[Math.min(63, d) * 64 + Math.min(63, cn)];
+          if (cut) r++; if (pv) r--; if (chk || gc) r--; if (!imp) r++;
+          if (quiet) r -= sv > 6e7 ? 1 : Math.max(-2, Math.min(2, hist[hi] / 6000 | 0));
+          r = Math.max(0, Math.min(nd - 1, r));
+        }
+        v = -search(nd - r, -al - 1, -al, true, true);
+        if (r && v > al) v = -search(nd, -al - 1, -al, !cut, true);
+        if (pv && v > al && v < be) v = -search(nd, -be, -al, false, true);
+      }
+      ply--; unmake(); if (stop) return 0;
+      if (quiet) Q[nq++] = m;
+      if (v > best) {
+        best = v;
+        if (v > al) {
+          bm = m; al = v;
+          if (v >= be) {
+            if (quiet) {
+              if (kill[kp] !== m) { kill[kp + 1] = kill[kp]; kill[kp] = m; }
+              cm[cmi] = m;
+              const b = Math.min(1600, d * d * 12);
+              for (let j = 0; j < nq; j++) {
+                const q = Q[j], z = bd[q & 63] * 64 + (q >> 6 & 63), g = q === m ? b : -b;
+                hist[z] += g - (hist[z] * b / 16384 | 0);
+              }
+            }
+            break;
+          }
+        }
+      }
+    }
+    if (!cn) return chk ? -MATE + ply : 0;             // รุกจน / อับ
+    if (d >= ((td[h] >> 2) & 127) - 4 || tk[h] !== k1 || best >= be) {
+      let v = best; if (v > MATEB) v += ply; else if (v < -MATEB) v -= ply;
+      tk[h] = k1; tk2[h] = k2; tm_[h] = bm || tmv; td[h] = v << 16 | Math.min(127, d) << 2 | (best >= be ? 2 : al > a0 ? 3 : 1);
+    }
+    return best;
+  }
+  // opt: {ms, nodes, depth, rem, bare, noise}
+  function think(opt, info) {
+    initTT(); const t0 = now(), list = opt.skip ? legal().filter(m => !opt.skip.includes(m)) : legal(); if (!list.length) return null;
+    nodes = 0; ply = 0; stop = false;
+    const soft = opt.ms || 1e9; stopAt = t0 + (opt.ms ? opt.ms * 1.0 : 1e9); maxNodes = opt.nodes || 1e15;
+    if (opt.rem < 200) clearTT();
+    rem = opt.rem == null ? 9999 : opt.rem; remBare = !!opt.bare;
+    kill.fill(0); for (let i = 0; i < 1024; i++) hist[i] >>= 2;
+    let rs = list.map(m => ({ m, v: -INF })), best = rs[0], prev = 0, depth = 0, stable = 0;
+    const maxD = opt.depth || 60;
+    for (let d = 1; d <= maxD; d++) {
+      let w = 28, al = d >= 5 && !opt.all ? prev - w : -INF, be = d >= 5 && !opt.all ? prev + w : INF, done = false;
+      while (!done) {
+        let a = al, bv = -INF, bi = 0; ply = 0;
+        for (let i = 0; i < rs.length; i++) {
+          make(rs[i].m); ply = 1; let v; const gc = inCheck(), nd = d - 1 + (gc ? 1 : 0);
+          if (i === 0 || opt.all) v = -search(nd, opt.all ? -INF : -be, opt.all ? INF : -a, false, true);
+          else {
+            const r = d >= 4 && i > 4 && !(rs[i].m >> 12) && !gc ? 1 : 0;
+            v = -search(nd - r, -a - 1, -a, true, true);
+            if (r && v > a && !stop) v = -search(nd, -a - 1, -a, true, true);
+            if (v > a && v < be && !stop) v = -search(nd, -be, -a, false, true);
+          }
+          ply = 0; unmake(); if (stop) break;
+          rs[i].v = v;
+          if (v > bv) { bv = v; bi = i; if (v > a) { a = v; if (v > al) { if (rs[i] !== best) stable = 0; best = rs[i]; } } }
+          if (v >= be) break;
+        }
+        if (stop) break;
+        if (!opt.all) { const x = rs.splice(bi, 1)[0]; rs.unshift(x); }
+        if (bv <= al && al > -INF) { al = Math.max(-INF, al - (w *= 3)); if (w > 900) al = -INF; }
+        else if (bv >= be && be < INF) { be = Math.min(INF, be + (w *= 3)); if (w > 900) be = INF; }
+        else { done = true; prev = bv; depth = d; }
+      }
+      if (stop) break;
+      if (opt.all) { rs.sort((a, b) => b.v - a.v); best = rs[0]; }
+      stable++;
+      if (info) info({ depth: d, score: prev, nodes, ms: now() - t0, move: best.m });
+      if (Math.abs(prev) > MATEB && d > (MATE - Math.abs(prev)) + 2) break;
+      if (opt.ms) {
+        if (rs.length === 1 && d >= 6) break;
+        if (now() - t0 > soft * (stable > 5 ? 0.45 : 0.62)) break;
+      }
+    }
+    let m = best.m;
+    if (opt.noise) {                                   // ระดับง่าย: เลือกตาที่ใกล้เคียงแบบสุ่ม
+      const c = rs.map(r => ({ m: r.m, v: r.v + (Math.random() + Math.random() - 1) * opt.noise })).sort((a, b) => b.v - a.v);
+      if (prev < MATE - 2 || opt.noise > 150) m = c[0].m;
+    }
+    return { move: m, score: prev, depth, nodes, ms: now() - t0 };
+  }
+
+  // ---------- นับศักดิ์ ----------
+  // ศักดิ์กระดาน 64: ไม่มีเบี้ยคว่ำเหลือ / ศักดิ์หมาก: ฝ่ายหนึ่งเหลือขุนตัวเดียว
+  function material(c) { let v = 0; for (let j = c * 16; j < c * 16 + cnt[c]; j++) { const t = bd[pl[j]] & 7; if (t !== K) v += VAL[t]; } return v; }
+  function pieceLimit(w) {
+    const n = [0, 0, 0, 0, 0, 0, 0]; for (let j = w * 16; j < w * 16 + cnt[w]; j++) n[bd[pl[j]] & 7]++;
+    return n[R] >= 2 ? 8 : n[R] ? 16 : n[S] >= 2 ? 22 : n[S] ? 44 : n[N] >= 2 ? 32 : 64;
+  }
+  // เรียกหลังเดินทุกครั้ง: mover คือฝ่ายที่เพิ่งเดิน
+  function updateCount(cs, mover) {
+    if (npawn) return null;
+    const bare = cnt[0] === 1 ? 0 : cnt[1] === 1 ? 1 : -1;
+    if (bare >= 0) {
+      if (!cs || cs.type !== 'piece') return { type: 'piece', side: bare, n: cnt[0] + cnt[1], limit: pieceLimit(bare ^ 1) };
+      return mover === cs.side ? { ...cs, n: cs.n + 1 } : cs;
+    }
+    const a = material(0), b = material(1), weak = a < b ? 0 : b < a ? 1 : -1;
+    if (!cs) return { type: 'board', side: weak >= 0 ? weak : stm, n: 0, limit: 64 };
+    if (weak >= 0 && weak !== cs.side) return { type: 'board', side: weak, n: 0, limit: 64 };
+    return mover === cs.side ? { ...cs, n: cs.n + 1 } : cs;
+  }
+  const countRem = cs => cs ? { rem: (cs.limit - cs.n) * 2 + (stm === cs.side ? 0 : 1), bare: cs.type === 'piece' } : { rem: 9999 };
+  function repeats() { let n = 1; for (let i = hp - 2; i >= hp - irr && i >= 0; i -= 2) if (H1[i] === k1 && H2[i] === k2) n++; return n; }
+
+  load(START);
+  return { START, load, fen, make, unmake, legal, perft, inCheck, think, clearTT, evaluate, evalWhite, see, gen, setWeights, defaultWeights,
+    updateCount, countRem, repeats, insufficient, NF, X, PHMAX, inCheckSide: c => attacked(ks[c], c ^ 1),
+    get board() { return bd; }, get turn() { return stm; }, get kings() { return ks; }, get phase() { return ph; }, get counts() { return cnt; }, MATE, MATEB };
+}
+
+const WEIGHTS = [95,95,95,95,95,95,95,95,77,81,91,101,81,84,101,106,77,100,117,129,95,95,95,95,95,95,95,95,95,95,95,95,
+224,211,218,220,217,224,216,217,220,213,232,236,213,219,235,236,217,222,239,230,213,224,226,244,222,217,222,226,220,223,220,224,
+281,276,281,294,282,278,293,298,291,287,296,306,284,296,300,307,280,304,300,305,292,296,296,300,293,291,293,291,291,292,290,291,
+368,366,357,367,365,371,372,378,359,373,378,375,383,377,378,378,366,377,376,387,373,361,377,381,368,364,376,379,369,370,370,372,
+553,565,553,561,550,557,560,553,552,561,559,554,560,563,547,555,562,569,566,567,569,567,576,570,569,559,570,565,560,564,560,564,
+-32,2,-9,-19,-19,11,4,-4,-6,12,4,-7,7,11,1,-2,2,8,1,-4,-2,6,1,-3,3,6,9,3,0,2,10,5,
+3,7,4,3,-6,26,18,-89,-35,-47,-37,-4,-5,-2,-3,15,11,-10,-5,0,9,5,6,-1,-6,-9,5,7,3,47,5,0,
+34,34,34,34,34,34,34,34,32,33,35,21,25,45,36,27,38,33,41,42,34,34,34,34,34,34,34,34,34,34,34,34,
+37,18,29,32,23,38,33,48,34,29,44,43,25,45,39,43,31,31,37,44,23,39,44,38,32,33,41,36,24,30,29,32,
+65,61,58,52,60,54,69,67,65,75,74,88,62,65,77,79,63,75,71,77,70,72,74,73,67,69,73,66,66,70,62,67,
+148,147,148,149,151,149,149,165,158,160,170,168,145,156,177,173,148,148,161,166,154,161,172,168,150,149,155,166,156,152,150,151,
+289,269,275,271,275,266,264,271,275,269,270,272,273,276,283,280,279,282,282,280,285,281,282,283,284,284,281,292,286,278,283,283,
+-26,-36,-26,-19,-25,-18,-6,-10,-7,3,7,9,6,7,16,9,6,13,13,15,-4,6,6,12,6,8,8,6,-4,0,18,6,
+-2,-7,2,-2,28,5,22,66,-5,8,-21,4,-4,9,8,29,51,7,-39,0,6,-4,-6,-3,5,9,-3,-3,-3,-14,34,0];
+</script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const TH = '๐๑๒๓๔๕๖๗๘๙', FN = 'กขคงจฉชญ', NAME = ['', 'เบี้ย', 'เม็ด', 'โคน', 'ม้า', 'เรือ', 'ขุน'];
+const SIDE = ['ขาว', 'ดำ'], STY = ['ทรงไทย', 'ทรงไทย + ชื่อ', 'เหรียญชื่อ'];
+let G = { pst: 0 };
+const LV = [
+  { n: 'หัดเดิน', d: 'มือใหม่', o: { depth: 1, all: true, noise: 170 } },
+  { n: 'ง่าย', d: 'พลาดบ่อย', o: { depth: 2, all: true, noise: 80 } },
+  { n: 'กลาง', d: 'พลาดบ้าง', o: { depth: 4, all: true, noise: 22 } },
+  { n: 'ยาก', d: 'เอาจริง', o: { ms: 1800 } },
+  { n: 'เซียน', d: 'เก่งสุด', o: { ms: 6000 }, ponder: true },
+];
+
+// ---------- รูปหมาก: ครึ่งขวาของทรงกลึง สะท้อนเป็นตัวเต็ม ----------
+const turn = pts => {                                  // จุดที่มีค่า 1 ต่อท้าย = มุมคม นอกนั้นโค้ง
+  const o = [pts[0]]; let c = pts[0];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i], q = pts[i + 1];
+    if (p[2]) { o.push(c = p); continue; }
+    const e = q[2] || i === pts.length - 2 ? q : [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    for (let k = 1; k <= 6; k++) { const t = k / 6, u = 1 - t; o.push([0, 1].map(z => u * u * c[z] + 2 * u * t * p[z] + t * t * e[z])); }
+    c = e;
+  }
+  o.push(pts[pts.length - 1]); const f = (x, y) => (50 + x).toFixed(1) + ' ' + y.toFixed(1);
+  return 'M' + [...o.map(p => f(p[0], p[1])), ...o.reverse().map(p => f(-p[0], p[1]))].join('L') + 'Z';
+};
+const band = (w, y, h = 4) => `<path class="g" d="M${50 - w} ${y}Q50 ${y + h * 1.7} ${50 + w} ${y}" />`;
+// แต่ละตัวต้องแยกได้จากเงาทรงอย่างเดียว: ขุน=ฉัตรหลายชั้นสูงสุด เม็ด=ดอกบัวตูมเตี้ย โคน=หัวกลมคอคอด เรือ=เตี้ยกว้างปากเปิด
+const gem = (y, q) => `<circle class="j" cx="50" cy="${y}" r="${q}"/>`;
+const SH = {
+  6: [turn([[0, 0], [3, 6, 1], [3, 13, 1], [12, 20, 1], [5, 22, 1], [5, 27, 1], [18, 36, 1], [8, 38, 1], [8, 44, 1], [25, 54, 1], [13, 57, 1], [15, 68], [24, 78], [35, 84, 1], [35, 96, 1], [0, 96]]), band(11, 19, 2) + band(17, 35, 3) + band(24, 53, 3) + band(33, 85) + gem(70, 5)],
+  2: [turn([[0, 34], [3, 44], [12, 52], [26, 62], [27, 74], [15, 83], [15, 85], [26, 89, 1], [26, 96, 1], [0, 96]]), '<path class="g" d="M50 40Q36 58 42 80M50 40Q64 58 58 80M25 66Q36 70 40 82M75 66Q64 70 60 82"/>' + band(24, 89, 2)],
+  3: [turn([[0, 10], [13, 11], [17, 22], [13, 33], [8, 37, 1], [23, 41, 1], [23, 48, 1], [13, 52, 1], [14, 66], [22, 78], [33, 84, 1], [33, 96, 1], [0, 96]]), band(21, 43, 3) + band(31, 85) + band(14, 24, 3)],
+  5: [turn([[0, 44], [38, 44, 1], [38, 56, 1], [30, 61, 1], [30, 76, 1], [40, 83, 1], [40, 96, 1], [0, 96]]), '<ellipse class="t" cx="50" cy="46" rx="36" ry="7"/>' + band(29, 66) + band(38, 84)],
+  1: [turn([[0, 56], [14, 57], [27, 66], [31, 82], [29, 95], [0, 96]]), band(28, 76, 4)],
+  7: [turn([[0, 64], [28, 64], [34, 71], [27, 88], [15, 96], [0, 96]]), '<ellipse class="t" cx="50" cy="71" rx="29" ry="10"/><path class="g" d="M27 71Q38 65 50 71T73 71"/>'],
+  4: ['M22 96L22 87Q24 81 31 79Q30 62 44 51Q32 58 23 57Q14 53 17 45L38 22Q39 12 47 4Q50 12 55 15Q82 27 79 62Q78 73 74 79Q79 82 79 87L79 96Z', '<circle class="e" cx="41" cy="31" r="3.4"/><path class="g" d="M57 21Q74 36 69 67M23 87Q50 94 78 87M20 48L28 47"/>'],
+};
+const COL = [['w', '#fffdf6', '#f8e6c2', '#d0a469', '#5a3214', '#8a5526', '#fffaf0', '#c4162a'], ['k', '#6d4c42', '#2a1916', '#0d0605', '#050202', '#e8b765', '#4a2f29', '#f2c14e']];
+let defs = "";
+for (const [k, a, b, c] of COL) defs += `<linearGradient id="g${k}" x1="0" x2="1" y1="0" y2=".25"><stop offset=".08" stop-color="${b}"/><stop offset=".34" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+$('defs').innerHTML = defs;
+const FULL = [...NAME, 'หงาย'];
+const art = (t, c, mode = G.pst) => {                  // mode 'svg' = เนื้อในอย่างเดียว, 2 = เหรียญชื่อ
+  const [k, , , , st, gr, tp, jw] = COL[c], [d, x] = SH[t];
+  if (mode === 2) return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="53" cy="54" r="43" fill="#2a0d0066"/><circle cx="50" cy="49" r="43" fill="${c ? '#1a0c0a' : '#fff8e8'}" stroke="${st}" stroke-width="2"/><circle cx="50" cy="49" r="37" fill="none" stroke="${t === 6 ? jw : gr}" stroke-width="${t === 6 ? 5 : 2}" ${t === 7 ? 'stroke-dasharray="7 5"' : ''}/><text x="50" y="60" text-anchor="middle" font-family="Sarabun,sans-serif" font-weight="700" font-size="${t === 7 ? 27 : t === 1 ? 32 : 34}" fill="${c ? '#ffd982' : '#5a0a12'}">${FULL[t]}</text></svg>`;
+  const inner = `<ellipse cx="57" cy="94" rx="${t === 5 ? 42 : 36}" ry="6" fill="#2a0d0055"/><path d="${d}" fill="url(#g${k})" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"/>` +
+    x.replace(/class="g"/g, `fill="none" stroke="${gr}" stroke-width="2.8" stroke-linecap="round"`).replace(/class="t"/g, `fill="${tp}" stroke="${gr}" stroke-width="2.4"`).replace(/class="e"/g, `fill="${c ? '#f2c14e' : '#3a1a0a'}"`).replace(/class="j"/g, `fill="${jw}" stroke="${st}" stroke-width="1.5"`);
+  return mode === 'svg' ? inner : `<svg viewBox="0 -2 100 102" aria-hidden="true">${inner}</svg>`;
+};
+// ลายประจำยามจาง ๆ บนพื้นแดง
+$('app').style.setProperty('--pat', `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><g fill="none" stroke="#f2c14e" stroke-opacity=".13" stroke-width="1.4"><path d="M36 6Q42 22 36 30Q30 22 36 6ZM36 66Q42 50 36 42Q30 50 36 66ZM6 36Q22 30 30 36Q22 42 6 36ZM66 36Q50 30 42 36Q50 42 66 36Z"/><circle cx="36" cy="36" r="4"/><path d="M0 9L9 0M63 0L72 9M0 63L9 72M63 72L72 63"/></g></svg>')}")`);
+
+// ---------- บอทใน Worker ----------
+const wsrc = `const W=${JSON.stringify(WEIGHTS)};${MakrukEngine};(${botMain})(MakrukEngine(W),m=>postMessage(m),f=>onmessage=e=>f(e.data));`;
+function botMain(E, send, on) {
+  let run = 0;
+  const setup = ms => { E.load(E.START); let cs = null; for (const m of ms) { const s = E.turn; E.make(m); cs = E.updateCount(cs, s); } return E.countRem(cs); };
+  on(q => {
+    const me = ++run;
+    if (q.reset) { E.clearTT(); return; }
+    if (q.stop) return;
+    if (q.scan) {                                        // ประเมินทุกตำแหน่งของเกมที่จบแล้ว
+      const o = []; for (let i = 0; i <= q.moves.length; i++) { const c = setup(q.moves.slice(0, i)), x = E.legal().length ? E.think({ ms: 90, ...c }) : null; o.push(x ? [Math.max(-1000, Math.min(1000, x.score)), x.move] : [E.inCheck() ? -1000 : 0, 0]); }
+      send({ id: q.id, scan: o }); return;
+    }
+    const cr = setup(q.moves); let r = E.think({ ...q.opt, ...cr });
+    if (r && q.bad && q.bad.includes(r.move)) {        // เคยแพ้แนวนี้ ลองตาอื่นถ้าคะแนนไม่ด้อยกว่ากันมาก
+      const a = E.think({ ...q.opt, ...cr, skip: q.bad }); if (a && a.score > r.score - 45) r = a;
+    }
+    send({ id: q.id, move: r && r.move, score: r && r.score, depth: r && r.depth, nodes: r && r.nodes });
+    if (!q.ponder || !r || cr.rem < 200) return;
+    setup([...q.moves, r.move]);                       // คิดต่อระหว่างรอคน ทีละช่วงสั้น ๆ
+    let n = 0; const go = () => { if (me !== run || n++ > 24 || !E.legal().length) return; E.think({ ms: 700 }); setTimeout(go, 15); };
+    setTimeout(go, 400);
+  });
+}
+let post, onBot = () => {};
+const local = () => { let h; botMain(MakrukEngine(WEIGHTS), m => onBot(m), f => h = f); post = q => setTimeout(() => h({ ...q, ponder: false }), 60); };
+try {
+  const w = new Worker(URL.createObjectURL(new Blob([wsrc], { type: 'text/javascript' })));
+  w.onmessage = e => onBot(e.data); w.onerror = e => { e.preventDefault(); local(); if (busy) ask(); }; post = q => w.postMessage(q);
+} catch { local(); }
+
+// ---------- สถานะเกม ----------
+const E = MakrukEngine(WEIGHTS), KEY = 'makruk-v1';
+G = { moves: [], me: 0, lv: 3, low: 3, tm: {}, nick: '', learn: {}, flip: false, snd: true, pst: 0, aid: false, over: null, stat: {} };
+let hist = [], view = 0, sel = -1, legal = [], end = null, busy = 0, req = 0, hintM = 0, count = null, els = new Map(), giveArm = 0, rev = null, t0u = 0;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
+const startPieces = () => { E.load(E.START); const a = []; for (let s = 0; s < 64; s++) if (E.board[s]) a.push({ id: s, p: E.board[s], up: false, s }); return a; };
+function step(list, m) {
+  const a = m & 63, b = m >> 6 & 63;
+  return list.filter(x => x.s !== b).map(x => x.s === a ? { ...x, s: b, p: m >> 16 ? 2 + (x.p & 8) : x.p, up: x.up || !!(m >> 16) } : x);
+}
+function sync() {                                       // สร้างทุกอย่างใหม่จากรายการตาเดิน
+  hist = [{ pcs: startPieces(), m: 0 }]; count = null;
+  for (const m of G.moves) { const s = E.turn; E.make(m); count = E.updateCount(count, s); hist.push({ pcs: step(hist[hist.length - 1].pcs, m), m, chk: E.inCheck() }); }
+  legal = E.legal(); judge();
+}
+function judge() {
+  end = null;
+  if (G.over) end = { w: G.me ^ 1, t: 'คุณยอมแพ้' };
+  else if (!legal.length) end = E.inCheck() ? { w: E.turn ^ 1, t: 'รุกจน' } : { w: -1, t: 'อับ ไม่มีตาเดิน' };
+  else if (E.insufficient()) end = { w: -1, t: 'หมากเหลือไม่พอรุกจน' };
+  else if (count && count.n > count.limit) end = { w: -1, t: 'นับครบศักดิ์' + (count.type === 'piece' ? 'หมาก' : 'กระดาน') };
+  else if (E.repeats() >= 3) end = { w: -1, t: 'เดินซ้ำสามครั้ง' };
+}
+const label = (h, prev) => {
+  const x = h.pcs.find(q => q.s === (h.m >> 6 & 63)), old = prev.pcs.find(q => q.s === (h.m & 63));
+  const n = s => FN[s & 7] + TH[(s >> 3) + 1];
+  return (old.up ? 'หงาย' : NAME[old.p & 7]) + ' ' + n(h.m & 63) + (h.m >> 12 & 15 ? '×' : '–') + n(h.m >> 6 & 63) + (x.up && !old.up ? ' หงาย' : '') + (h.chk ? '+' : '');
+};
+
+// ---------- วาด ----------
+const cell = s => { const r = s >> 3, f = s & 7; return G.flip ? [7 - f, r] : [f, 7 - r]; };
+const sqAt = (c, r) => G.flip ? r * 8 + 7 - c : (7 - r) * 8 + c;
+$('sq').innerHTML = Array.from({ length: 64 }, (_, i) => `<button data-i="${i}" tabindex="${i ? -1 : 0}"></button>`).join('');
+const cells = [...$('sq').children];
+const myTurn = () => !rev && !end && !busy && E.turn === G.me && view === G.moves.length;
+function draw() {
+  const h = hist[view], live = !rev && view === G.moves.length, me = rev ? rev.me : G.me, slip = rev && rev.an && rev.an.bad.find(x => x[0] === view), hm = slip ? slip[1] : live ? hintM : 0, at = new Map(h.pcs.map(x => [x.s, x]));
+  for (const [id, el] of els) if (!h.pcs.some(x => x.id === id)) { el.remove(); els.delete(id); }
+  for (const x of h.pcs) {
+    let el = els.get(x.id); const t = x.up ? 7 : x.p & 7, k = t + '/' + (x.p >> 3) + G.pst;
+    if (!el) { el = document.createElement('div'); els.set(x.id, el); $('pcs').append(el); }
+    if (el.dataset.k !== k) { el.dataset.k = k; el.className = 'pc' + (x.p >> 3 ? ' k' : ''); el.innerHTML = art(t, x.p >> 3) + `<b>${t === 7 ? 'หงาย' : NAME[t]}</b>`; }
+    const [c, r] = cell(x.s); el.style.transform = `translate(${c * 100}%,${r * 100}%)`;
+  }
+  $('board').classList.toggle('names', G.pst === 1);
+  const tos = sel >= 0 ? legal.filter(m => (m & 63) === sel) : [];
+  const turnNow = view & 1, kSq = h.chk ? h.pcs.find(x => x.p === 6 + turnNow * 8).s : -1;
+  cells.forEach((b, i) => {
+    const s = sqAt(i & 7, i >> 3), x = at.get(s), mv = tos.find(m => (m >> 6 & 63) === s);
+    b.className = [h.m && (s === (h.m & 63) || s === (h.m >> 6 & 63)) && 'last', s === sel && 'sel', s === kSq && 'chk', mv !== undefined && 'to', mv >> 12 & 15 && 'hit', hm && (s === (hm & 63) || s === (hm >> 6 & 63)) && 'hint'].filter(Boolean).join(' ');
+    b.setAttribute('aria-label', FN[s & 7] + TH[(s >> 3) + 1] + (x ? ' ' + (x.up ? 'เบี้ยหงาย' : NAME[x.p & 7]) + SIDE[x.p >> 3] : ' ว่าง') + (mv !== undefined ? ' เดินได้' : ''));
+  });
+  const fs = [...FN], rs = [...TH.slice(1, 9)];
+  $('fl').innerHTML = (G.flip ? fs.reverse() : fs).map(x => `<span>${x}</span>`).join('');
+  $('rk').innerHTML = (G.flip ? rs : rs.reverse()).map(x => `<span>${x}</span>`).join('');
+  // แถบผู้เล่น + หมากที่กินได้
+  const bot = me ^ 1, topSide = G.flip ? 0 : 1;
+  for (const [el, c] of [[$('w1'), topSide], [$('w0'), topSide ^ 1]]) {
+    const have = new Set(h.pcs.map(x => x.id)), cap = hist[0].pcs.filter(x => x.p >> 3 !== c && !have.has(x.id)).sort((a, b) => b.p - a.p);
+    el.innerHTML = `<i style="background:${c ? '#120908' : '#fff3dc'}"></i><span>${c === bot ? 'บอท ' + LV[rev ? rev.lv : G.lv].n : 'คุณ'} (${SIDE[c]})</span><span class="cap" title="หมากที่กินได้">${cap.map(x => art(x.p & 7, x.p >> 3)).join('')}</span>`;
+    el.classList.toggle('on', !rev && !end && E.turn === c);
+  }
+  // ข้อความ
+  let a, b = '';
+  if (rev) { a = view ? 'ดูเกมเก่า ตาที่ ' + view : 'ดูเกมเก่า'; b = slip ? 'จุดพลาด: ควรเดินตามกรอบเขียว' : rev.an && rev.an.bad.length ? 'จุดพลาดอยู่ที่ตา ' + rev.an.bad.map(x => x[0] + 1).sort((p, q) => p - q).join(', ') : 'กด “ถัดไป” เพื่อดูทีละตา'; }
+  else if (!live) { a = 'กำลังดูตาที่ ' + view; b = 'แตะกระดานเพื่อกลับไปเล่นต่อ'; }
+  else if (end) { a = end.w < 0 ? 'เสมอ' : end.w === G.me ? 'คุณชนะ!' : 'บอทชนะ'; b = end.t; }
+  else {
+    a = busy === 2 ? 'กำลังหาคำใบ้…' : E.turn === G.me ? (h.chk ? 'คุณถูกรุก!' : 'ตาคุณเดิน') : 'บอทกำลังคิด…';
+    b = count ? `ศักดิ์${count.type === 'piece' ? 'หมาก' : 'กระดาน'}: ฝ่าย${SIDE[count.side]}นับ ${count.n} จาก ${count.limit}` : hintM ? 'คำใบ้: ช่องที่มีกรอบเขียว' : `ฝ่าย${SIDE[E.turn]} ตาที่ ${(G.moves.length >> 1) + 1}`;
+  }
+  $('msg').className = live && end ? 'end' : ''; $('msg').children[0].textContent = a; $('msg').children[1].textContent = b;
+  $('lv').value = G.lv;
+  const st = G.stat[G.lv] || [0, 0, 0]; $('stat').textContent = `สถิติระดับ${LV[G.lv].n}: ชนะ ${st[0]} เสมอ ${st[1]} แพ้ ${st[2]}`;
+  $('undo').disabled = !G.moves.some((_, i) => i % 2 === G.me); $('hint').disabled = !myTurn(); $('give').disabled = !!end || !G.moves.length;
+  $('give').textContent = giveArm ? 'ยืนยันแพ้?' : 'ยอมแพ้';
+  $('prev').disabled = view === 0; $('next').disabled = view === hist.length - 1; $('back').hidden = !rev; $('act').hidden = !!rev; $('askb').hidden = !!rev || !cloud || G.share !== undefined || !log.length;
+  $('sty').value = G.pst; $('snd').setAttribute('aria-checked', G.snd); $('flip').setAttribute('aria-checked', G.flip !== (G.me === 1));
+}
+function drawMoves() {
+  let o = ''; for (let i = 1; i < hist.length; i += 2) o += `<li><span>${(i + 1) / 2}</span>${[i, i + 1].map(j => hist[j] ? `<button data-v="${j}" class="${j === view ? 'cur' : ''}">${label(hist[j], hist[j - 1])}</button>` : '<span></span>').join('')}</li>`;
+  $('mv').innerHTML = o || '<p>ตาเดินจะขึ้นที่นี่ แตะเพื่อย้อนดูกระดานได้</p>';
+  const c = $('mv').querySelector('.cur'); if (c) $('mv').scrollTop = c.offsetTop - $('mv').offsetTop - 60;
+}
+const all = () => { draw(); drawMoves(); };
+
+// ---------- เสียงไม้กระทบ ----------
+let ac; const knock = (f, v = .5, dl = 0) => {
+  if (!G.snd) return; try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + dl, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .45, t + .09);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .13); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .14);
+  } catch {}
+};
+
+// ---------- เดินเกม ----------
+function play(m) {
+  if (E.turn === G.me && t0u) G.tm[G.moves.length] = Math.min(600, Math.round((Date.now() - t0u) / 1000));
+  t0u = Date.now();
+  const s = E.turn, prev = hist[hist.length - 1];
+  E.make(m); G.moves.push(m); count = E.updateCount(count, s);
+  hist.push({ pcs: step(prev.pcs, m), m, chk: E.inCheck() });
+  legal = E.legal(); view = G.moves.length; sel = -1; hintM = 0; judge();
+  knock(m >> 12 & 15 ? 300 : 420); if (hist[view].chk) { knock(700, .35, .12); }
+  if (end) finish(); save(); all(); if (!end && E.turn !== G.me) ask();
+}
+function finish() {
+  if (!G.done) record();
+  if (!G.aid && !G.done) { const a = G.stat[G.low] ||= [0, 0, 0]; a[end.w < 0 ? 1 : end.w === G.me ? 0 : 2]++; }
+  G.done = true; [523, 659, 784].forEach((f, i) => knock(end.w === G.me ? f : 400 - i * 70, .4, .25 + i * .14));
+}
+function ask() {
+  busy = 1; const id = ++req, t0 = Date.now(), l = LV[G.lv], n = G.moves.length;
+  G.low = Math.min(G.low, G.lv);
+  // ต้นเกมให้ระดับสูงสุ่มเปิดหมากเล็กน้อย จะได้ไม่ซ้ำทุกเกม
+  const opt = G.lv >= 3 && n < 6 ? { depth: 6, all: true, noise: 24 } : l.o;
+  onBot = r => { if (r.id !== id || !busy) return; const go = () => { if (id !== req) return; busy = 0; if (r.move) play(r.move); }; setTimeout(go, Math.max(0, 450 - (Date.now() - t0))); };
+  post({ id, moves: G.moves, opt, ponder: l.ponder, bad: G.lv >= 3 && n >= 6 ? G.learn[E.fen()] : 0 }); draw();
+}
+function cancel() { req++; busy = 0; hintM = 0; sel = -1; giveArm = 0; post({ stop: 1 }); }
+function begin(side) {
+  cancel(); post({ reset: 1 }); G.me = side === 2 ? Math.random() * 2 | 0 : side; G.moves = []; G.over = null; G.done = G.aid = false; G.tm = {}; rev = null; G.low = G.lv; G.flip = G.me === 1;
+  sync(); view = 0; save(); all(); if (E.turn !== G.me) ask();
+}
+$('new').onclick = () => $('dlg').showModal(); $('cx').onclick = () => $('dlg').close();
+$('dlg').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { $('dlg').close(); begin(+b.dataset.s); } else if (e.target === $('dlg')) $('dlg').close(); };
+$('dlg').querySelectorAll('.pick').forEach((b, i) => b.innerHTML = art(6, i, 0) + `<span>ฝ่าย${SIDE[i]}${i ? '' : ' (เดินก่อน)'}</span>`);
+$('undo').onclick = () => {
+  cancel(); do { G.moves.pop(); delete G.tm[G.moves.length]; } while (G.moves.length % 2 !== G.me);
+  G.over = null; G.aid = true; sync(); view = G.moves.length; save(); all();
+};
+$('hint').onclick = () => {
+  if (!myTurn()) return; busy = 2; G.aid = true; const id = ++req;
+  onBot = r => { if (r.id !== id) return; busy = 0; hintM = r.move; draw(); }; post({ id, moves: G.moves, opt: { ms: 1500 } }); draw();
+};
+$('flip').onclick = () => { G.flip = !G.flip; save(); draw(); };
+$('give').onclick = () => {
+  if (!giveArm) { giveArm = 1; draw(); setTimeout(() => { if (giveArm) { giveArm = 0; draw(); } }, 3500); return; }
+  cancel(); G.over = 1; view = G.moves.length; judge(); finish(); save(); all();
+};
+$('sty').innerHTML = STY.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+$('sty').onchange = e => { G.pst = +e.target.value; save(); draw(); };
+$('snd').onclick = () => { G.snd = !G.snd; save(); draw(); knock(420); };
+$('lv').innerHTML = LV.map((l, i) => `<option value="${i}">ระดับ${l.n} (${l.d})</option>`).join('');
+$('lv').onchange = e => { G.lv = +e.target.value; if (!G.moves.length) G.low = G.lv; save(); if (busy === 1) { cancel(); ask(); } draw(); };
+const go = v => { view = Math.max(0, Math.min(hist.length - 1, v)); sel = -1; all(); };
+$('prev').onclick = () => go(view - 1); $('next').onclick = () => go(view + 1);
+$('mv').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(+b.dataset.v); };
+
+const menu = o => { $('menu').hidden = !o; $('set-b').setAttribute('aria-expanded', o); if (o) $('menu').scrollIntoView({ block: 'nearest' }); };
+$('set-b').onclick = () => menu($('menu').hidden);
+addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#set-b')) menu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').hidden) { menu(false); $('set-b').focus(); } });
+
+// ---------- แตะ / ลาก / คีย์บอร์ด ----------
+const mine = s => { const p = E.board[s]; return p && p >> 3 === G.me; };
+function tap(s) {
+  if (!myTurn()) { if (!rev && view !== G.moves.length) go(G.moves.length); return; }
+  const m = legal.find(q => (q & 63) === sel && (q >> 6 & 63) === s);
+  if (sel >= 0 && m !== undefined) return play(m);
+  sel = mine(s) && s !== sel ? s : -1; draw();
+}
+let dr = null;
+const where = e => { const q = $('board').getBoundingClientRect(), c = Math.floor((e.clientX - q.left) / q.width * 8), r = Math.floor((e.clientY - q.top) / q.height * 8); return c < 0 || r < 0 || c > 7 || r > 7 ? -1 : sqAt(c, r); };
+$('board').onpointerdown = e => {
+  if (e.button || dr) return; const s = where(e); if (s < 0) return;
+  dr = { s, x: e.clientX, y: e.clientY, was: sel === s, on: false, id: e.pointerId };
+  if (myTurn() && mine(s)) { sel = s; draw(); dr.el = els.get(hist[view].pcs.find(x => x.s === s).id); try { $('board').setPointerCapture(e.pointerId); } catch {} }
+};
+$('board').onpointermove = e => {
+  if (!dr || !dr.el || e.pointerId !== dr.id) return;
+  if (!dr.on && Math.hypot(e.clientX - dr.x, e.clientY - dr.y) < 7) return;
+  dr.on = true; dr.el.classList.add('drag'); const q = $('board').getBoundingClientRect(), z = q.width / 8, lift = e.pointerType === 'touch' ? .85 : .5;
+  dr.el.style.transform = `translate(${e.clientX - q.left - z / 2}px,${e.clientY - q.top - z * lift}px) scale(1.25)`;
+};
+$('board').onpointerup = e => {
+  if (!dr || e.pointerId !== dr.id) return; const d = dr, s = where(e); dr = null; d.el && d.el.classList.remove('drag');
+  if (d.on) { const m = myTurn() && legal.find(q => (q & 63) === d.s && (q >> 6 & 63) === s); if (m) play(m); else draw(); }
+  else if (d.el) { if (d.was) { sel = -1; draw(); } }
+  else if (s === d.s) tap(s);
+};
+$('board').onpointercancel = () => { if (dr) { dr.el && dr.el.classList.remove('drag'); dr = null; draw(); } };
+$('sq').onclick = e => { if (e.detail === 0) { const b = e.target.closest('button'); if (b) tap(sqAt(b.dataset.i & 7, b.dataset.i >> 3)); } };
+$('sq').onkeydown = e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key], i = +e.target.dataset.i; if (!d) return; e.preventDefault();
+  const j = i + d; if (j < 0 || j > 63 || (Math.abs(d) === 1 && j >> 3 !== i >> 3)) return; cells[i].tabIndex = -1; cells[j].tabIndex = 0; cells[j].focus();
+};
+
+// ---------- บันทึกเกม สถิติ และการเรียนรู้ ----------
+const LKEY = 'makruk-log', A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+let log = [], cloud = null, uid = ''; try { log = JSON.parse(localStorage.getItem(LKEY)) || []; } catch {}
+const saveLog = () => { try { localStorage.setItem(LKEY, JSON.stringify(log.slice(0, 150))); } catch {} };
+const pack = ms => ms.map(m => A64[m & 63] + A64[m >> 6 & 63]).join('');
+function record() {
+  const tm = Object.values(G.tm), g = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), lv: G.low, me: G.me, res: end.w < 0 ? 0 : end.w === G.me ? 1 : -1, why: end.t, mv: [...G.moves], tm: { ...G.tm }, aid: !!G.aid, avg: tm.length ? Math.round(tm.reduce((a, b) => a + b, 0) / tm.length) : 0 };
+  log.unshift(g); log.length = Math.min(log.length, 150);
+  if (g.res > 0 && g.lv >= 3) learn(g);
+  saveLog(); scan(g);
+}
+// บอทระดับยากขึ้นไปแพ้แนวไหน จะจำตำแหน่งกับตาที่เดินไว้ แล้วพยายามเลี่ยงในเกมหน้า
+function learn(g) {
+  const X = MakrukEngine(WEIGHTS); g.mv.forEach((m, i) => { if (i >= 6 && i < 44 && X.turn !== g.me) { const a = G.learn[X.fen()] ||= []; if (!a.includes(m) && a.length < 3) a.push(m); } X.make(m); });
+  const k = Object.keys(G.learn); while (k.length > 500) delete G.learn[k.shift()];
+}
+function scan(g) {                                      // หาจุดพลาดของผู้เล่นเบื้องหลัง
+  if (g.mv.length < 6) return flush();
+  let w; try { w = new Worker(URL.createObjectURL(new Blob([wsrc], { type: 'text/javascript' }))); } catch { return flush(); }
+  w.onerror = () => { w.terminate(); flush(); };
+  w.onmessage = e => {
+    w.terminate(); const o = e.data.scan, L = []; for (let i = g.me; i < g.mv.length; i += 2) L.push([i, o[i][1], o[i][1] === g.mv[i] ? 0 : Math.max(0, o[i][0] + o[i + 1][0])]);
+    g.an = { avg: Math.round(L.reduce((a, b) => a + b[2], 0) / L.length), n: L.filter(x => x[2] >= 150).length, bad: L.filter(x => x[2] >= 150).sort((a, b) => b[2] - a[2]).slice(0, 5) };
+    saveLog(); if (document.body.classList.contains('stats')) drawStats(); flush();
+  };
+  w.postMessage({ scan: 1, id: 0, moves: g.mv });
+}
+let sending = false;
+async function flush() {                                // ส่งเฉพาะเมื่อผู้เล่นอนุญาต
+  if (!cloud || G.share !== true || sending) return; sending = true;
+  try {
+    let any = false;
+    for (const g of log.filter(x => !x.sent && (x.an || x.mv.length < 6 || Date.now() - x.t > 9e4))) { await cloud.doc(`games/${uid}/list/${g.id}`).set({ t: g.t, lv: g.lv, me: g.me, res: g.res, why: g.why, aid: g.aid, mv: pack(g.mv), tm: Object.entries(g.tm).map(x => x.join(':')).join(' '), an: g.an ? { avg: g.an.avg, n: g.an.n } : null, v: 1 }); g.sent = 1; any = true; saveLog(); }
+    if (any || G.nickd) { await cloud.doc('games/' + uid).set({ nick: G.nick, stat: JSON.stringify(G.stat), t: Date.now() }); G.nickd = false; save(); }
+    note = '';
+  } catch { note = 'ส่งไม่สำเร็จ บัญชีนี้อาจไม่มีสิทธิ์บันทึก ใช้ปุ่ม “คัดลอก” ส่งให้เจ้าของเกมแทนได้'; }
+  sending = false; drawNote();
+}
+let note = '';
+(async () => {
+  try { const d = await window.claude?.use?.('db'), u = d && await window.claude.use('user'), id = u && await u.id(); if (!d || !id) return; if (await u.can('data.write') === false) return; cloud = d; uid = id; draw(); flush(); if (document.body.classList.contains('stats')) drawStats(); } catch {}
+})();
+const share = v => { G.share = v; save(); draw(); drawStats(); flush(); };
+$('yes').onclick = () => share(true); $('no').onclick = () => share(false); $('shr').onclick = () => share(G.share !== true);
+$('nick').oninput = e => { G.nick = e.target.value.trim(); G.nickd = true; save(); }; $('nick').onchange = flush;
+const RES = { 1: ['w', 'ชนะ'], 0: ['d', 'เสมอ'], '-1': ['l', 'แพ้'] };
+function drawNote() {                                   // ไม่วาดรายการเกมใหม่ เพราะจะทำให้การแตะปุ่มหลุด
+  $('shr').hidden = !cloud; $('shr').setAttribute('aria-checked', G.share === true);
+  $('shn').textContent = note || (cloud ? 'ถ้าเปิดไว้ เกมที่จบแล้วทุกเกมในเครื่องนี้จะถูกส่งไปให้เจ้าของเกมดูและใช้ปรับบอท มีตาเดิน เวลาคิด ผลเกม และชื่อเล่น' : 'สถิติเก็บไว้ในเครื่องนี้เท่านั้น อยากช่วยให้บอทเก่งขึ้น กด “คัดลอก” ที่เกมนั้นแล้วส่งข้อความให้เจ้าของเกมได้');
+}
+function drawStats() {
+  const T = [0, 0, 0]; Object.values(G.stat).forEach(a => a.forEach((x, i) => T[i] += x)); const all = T[0] + T[1] + T[2], an = log.filter(g => g.an);
+  $('big').innerHTML = [[all, 'เกม'], [all ? Math.round(T[0] / all * 100) + '%' : '–', 'ชนะ'], [an.length ? (an.reduce((a, g) => a + g.an.n, 0) / an.length).toFixed(1) : '–', 'พลาด/เกม'], [log.length ? Math.round(log.reduce((a, g) => a + g.avg, 0) / log.length) : '–', 'วินาที/ตา']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('lvs').innerHTML = LV.map((l, i) => { const a = G.stat[i] || [0, 0, 0], n = a[0] + a[1] + a[2] || 1; return `<div class="lvb"><b>${l.n}</b><div>${a.map((x, j) => `<i style="width:${x / n * 100}%;background:${['#12a190', '#f2c14e', '#e2644c'][j]}"></i>`).join('')}</div><small>ชนะ ${a[0]} เสมอ ${a[1]} แพ้ ${a[2]}</small></div>`; }).join('') + '<p>เกมที่ใช้คำใบ้หรือย้อนตาไม่นับแพ้ชนะ</p>';
+  $('log').innerHTML = log.slice(0, 20).map((g, i) => { const [c, n] = RES[g.res], d = new Date(g.t); return `<li><span><b class="${c}">${n}</b> ระดับ${LV[g.lv].n} · ${Math.ceil(g.mv.length / 2)} ตา${g.aid ? ' · มีตัวช่วย' : ''}<small>${d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} ${d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} · ${g.an ? (g.an.n ? `พลาดหนัก ${g.an.n} ครั้ง` : 'ไม่มีจุดพลาดหนัก') : g.mv.length < 6 ? 'เกมสั้นเกินวิเคราะห์' : 'กำลังวิเคราะห์'}</small></span><button data-r="${i}">ดูเกม</button><button data-c="${i}">คัดลอก</button></li>`; }).join('') || '<li><p>ยังไม่มีเกมที่เล่นจบ เล่นจบแล้วจะขึ้นที่นี่พร้อมจุดที่พลาด</p></li>';
+  if (document.activeElement !== $('nick')) $('nick').value = G.nick;
+  drawNote();
+}
+$('log').onclick = async e => {
+  const a = e.target.closest('[data-r]'), c = e.target.closest('[data-c]');
+  if (a) return review(log[+a.dataset.r]);
+  if (c) { const g = log[+c.dataset.c], t = ['MR1', (G.nick || '-').replace(/\|/g, ' '), 'lv' + g.lv, 'me' + g.me, 'res' + g.res, g.aid ? 'aid' : 'solo', pack(g.mv)].join('|'); let ok = true; try { await navigator.clipboard.writeText(t); } catch { ok = false; } c.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้'; setTimeout(() => c.textContent = 'คัดลอก', 1800); }
+};
+function review(g) {
+  cancel(); rev = g; const X = MakrukEngine(WEIGHTS); hist = [{ pcs: startPieces(), m: 0 }];
+  for (const m of g.mv) { X.make(m); hist.push({ pcs: step(hist[hist.length - 1].pcs, m), m, chk: X.inCheck() }); }
+  view = g.an && g.an.bad.length ? Math.min(...g.an.bad.map(x => x[0])) : 0; location.hash = '#play'; all();
+}
+$('back').onclick = () => { rev = null; sync(); view = G.moves.length; all(); if (!end && E.turn !== G.me) ask(); };
+
+// ---------- วิธีเดิน ----------
+const WALK = [
+  [6, 'ขุน', 'เดินได้ทุกทิศ ทิศละหนึ่งช่อง ห้ามเดินไปช่องที่ถูกรุก', [[1, 1], [1, 0], [1, -1], [0, 1], [0, -1], [-1, 1], [-1, 0], [-1, -1]]],
+  [2, 'เม็ด', 'เดินทแยงหนึ่งช่อง ทั้งสี่มุม', [[1, 1], [1, -1], [-1, 1], [-1, -1]]],
+  [3, 'โคน', 'เดินทแยงหนึ่งช่องเหมือนเม็ด และเดินตรงไปข้างหน้าได้อีกหนึ่งช่อง', [[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0]]],
+  [4, 'ม้า', 'เดินเป็นรูปตัวแอล กระโดดข้ามหมากอื่นได้', [[2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]]],
+  [5, 'เรือ', 'เดินตรงตามแนวตั้งและแนวนอนได้ไกลจนกว่าจะมีหมากขวาง', [[1, 0], [2, 0], [-1, 0], [-2, 0], [0, 1], [0, 2], [0, -1], [0, -2]]],
+  [1, 'เบี้ย', 'เดินหน้าหนึ่งช่อง แต่กินทแยงหน้า (วงแหวน)', [[1, 0], [1, 1, 1], [1, -1, 1]]],
+  [7, 'เบี้ยหงาย', 'เบี้ยที่เดินถึงแถวที่หก พลิกหงายแล้วเดินทแยงหนึ่งช่องเหมือนเม็ด', [[1, 1], [1, -1], [-1, 1], [-1, -1]]],
+];
+$('walk').innerHTML = WALK.map(([t, n, d, l]) => `<div><svg viewBox="0 0 100 100" role="img" aria-label="ตาเดินของ${n}"><path d="M20 0V100M40 0V100M60 0V100M80 0V100M0 20H100M0 40H100M0 60H100M0 80H100" stroke="#5b3115"/>${l.map(([r, f, x]) => `<circle cx="${50 + f * 20}" cy="${50 - r * 20}" r="${x ? 5.5 : 4.5}" ${x ? 'fill="none" stroke="#075a50" stroke-width="2.4"' : 'fill="#075a50"'}/>`).join('')}<svg x="38" y="37" width="24" height="24" viewBox="0 0 100 100">${art(t, 0, 'svg')}</svg></svg><p><b>${n}</b><br>${d}</p></div>`).join('');
+
+{
+  let o = ''; for (let i = 1; i < 8; i++) o += `M${i * 100} 0V800M0 ${i * 100}H800`;
+  $('setb').innerHTML = `<svg viewBox="0 0 800 800" role="img" aria-label="ตำแหน่งตั้งหมากเริ่มต้น"><path d="${o}" stroke="#5b3115" stroke-width="3"/>${startPieces().map(x => `<svg x="${(x.s & 7) * 100 + 3}" y="${(7 - (x.s >> 3)) * 100 + 2}" width="94" height="94" viewBox="0 0 100 100">${art(x.p & 7, x.p >> 3, 'svg')}</svg>`).join('')}</svg>`;
+}
+// ---------- แท็บ ----------
+const tab = () => {
+  const n = { '#rules': 'rules', '#stats': 'stats' }[location.hash], h = !!n; document.body.className = n ? 'sub ' + n : ''; if (n === 'stats') drawStats();
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (n || 'play') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  scrollTo(0, 0); if (!h) { const c = $('mv').querySelector('.cur'); if (c) $('mv').scrollTop = c.offsetTop - $('mv').offsetTop - 60; }
+};
+addEventListener('hashchange', tab); tab();
+
+// ---------- เปิดหน้า ----------
+const boot = d => {
+  let s = d && d.moves ? d : null; if (!s) try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (s && Array.isArray(s.moves)) G = { ...G, ...s };
+  if (!LV[G.lv]) G.lv = 3;
+  if (!STY[G.pst]) G.pst = 0; if (G.names) G.pst = 1; delete G.names;
+  try { E.load(E.START); for (const m of G.moves) { if (!E.legal().includes(m)) throw 0; E.make(m); } } catch { G.moves = []; G.over = null; G.done = false; }
+  sync(); view = G.moves.length; t0u = Date.now(); all(); if (location.hash === '#stats') drawStats(); if (!end && E.turn !== G.me) ask();
+};
+window.claude?.hot?.snapshot?.(() => G);
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
