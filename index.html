@@ -5,6 +5,10 @@
 <title>หมากรุกไทย</title>
 <meta name="claude:search" content="เกมหมากรุกไทย (Makruk, Thai chess) เล่นกับบอท 5 ระดับ ตั้งแต่หัดเดินถึงเซียน บนกระดานไม้สักกรอบลงรักปิดทองพื้นแดงชาด มีคำใบ้ ย้อนตา กลับกระดาน บันทึกตาเดิน นับศักดิ์กระดานและศักดิ์หมากอัตโนมัติ มีแท็บสถิติผู้เล่น ดูเกมเก่าพร้อมจุดที่พลาด และแท็บวิธีเล่น เล่นได้ทั้งคอม แท็บเล็ต และมือถือ">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6f0e1b">
+<link rel="artifact-thumbnail" href="icons/thumb.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Srisakdi:wght@700&family=Sarabun:wght@400;600;700&display=swap">
 <style>
 /* แดงชาด + ทองคำเปลว + ไม้สัก, เขียวปีกแมลงทับเป็นสีเน้น — ชุดสีเดียวทุกธีม */
@@ -110,6 +114,7 @@ dialog .pick{display:grid;justify-items:center;gap:2px;padding:8px}dialog .pick 
 <style>
 #how{background:var(--deep);padding:36px max(5vw,16px) 48px}#how>*{max-width:1160px;margin-inline:auto}
 #how h2{font-size:34px;margin-bottom:18px}
+#cred{margin-top:40px!important;padding-top:16px;border-top:1px solid #a3513f66;color:var(--soft);font-size:15px}#cred a{color:var(--gold)}
 #walk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 28px}
 #walk div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:center}#walk p{margin:0}#walk b{color:var(--gold);font-size:19px}
 #walk svg{width:116px;height:116px;background:var(--teak);border-radius:4px}
@@ -135,6 +140,7 @@ dialog .pick{display:grid;justify-items:center;gap:2px;padding:8px}dialog .pick 
  <div><h3>ศักดิ์กระดาน</h3><p>เมื่อไม่มีเบี้ยคว่ำเหลือบนกระดาน ฝ่ายที่เป็นรองเริ่มนับ 1 ถ้านับเกิน 64 แล้วยังไม่จน ถือว่าเสมอ เกมนี้นับให้อัตโนมัติ</p></div>
  <div><h3>ศักดิ์หมาก</h3><p>เมื่อเบี้ยคว่ำหมดและฝ่ายหนึ่งเหลือขุนตัวเดียว ให้นับต่อจากจำนวนหมากทั้งหมดบนกระดาน ต้องไล่ให้จนภายใน</p>
  <dl><dt>เรือ 2 ลำ</dt><dd>8</dd><dt>เรือ 1 ลำ</dt><dd>16</dd><dt>โคน 2 ตัว</dt><dd>22</dd><dt>ม้า 2 ตัว</dt><dd>32</dd><dt>โคน 1 ตัว</dt><dd>44</dd><dt>ม้า 1 ตัว หรือเม็ดล้วน</dt><dd>64</dd></dl></div></div>
+ <p id="cred">บอทระดับยากและเซียนใช้ <a href="https://github.com/fairy-stockfish/Fairy-Stockfish">Fairy-Stockfish</a> เกมนี้เป็นซอฟต์แวร์เสรีภายใต้สัญญาอนุญาต GPLv3 ไม่มีการรับประกัน <a href="https://github.com/69tisumi69/Thai-Chess">ดูซอร์สโค้ด</a></p>
 </section>
 <dialog id="dlg"><h2>เริ่มเกมใหม่</h2><div class="row"><button class="pick" data-s="0"></button><button class="pick" data-s="1"></button></div><div class="row"><button data-s="2">สุ่มฝ่าย</button><button id="cx">เล่นเกมเดิมต่อ</button></div></dialog>
 <script>
@@ -720,8 +726,8 @@ const LV = [
   { n: 'หัดเดิน', d: 'มือใหม่', o: { depth: 1, all: true, noise: 170 } },
   { n: 'ง่าย', d: 'พลาดบ่อย', o: { depth: 2, all: true, noise: 80 } },
   { n: 'กลาง', d: 'พลาดบ้าง', o: { depth: 4, all: true, noise: 22 } },
-  { n: 'ยาก', d: 'เอาจริง', o: { ms: 1800 } },
-  { n: 'เซียน', d: 'เก่งสุด', o: { ms: 6000 }, ponder: true },
+  { n: 'ยาก', d: 'เอาจริง', o: { ms: 1800, fs: 800 } },
+  { n: 'เซียน', d: 'เก่งสุด', o: { ms: 6000, fs: 5000 }, ponder: true },
 ];
 
 // ---------- รูปหมาก: ครึ่งขวาของทรงกลึง สะท้อนเป็นตัวเต็ม ----------
@@ -767,33 +773,72 @@ $('app').style.setProperty('--pat', `url("data:image/svg+xml,${encodeURIComponen
 // ---------- บอทใน Worker ----------
 const wsrc = `const W=${JSON.stringify(WEIGHTS)};${MakrukEngine};(${botMain})(MakrukEngine(W),m=>postMessage(m),f=>onmessage=e=>f(e.data));`;
 function botMain(E, send, on) {
-  let run = 0;
+  let run = 0, fairy = null;
+  // ถาม Fairy-Stockfish: คืนค่า {move, score} หรือ null ถ้าใช้ไม่ได้
+  const uci = m => { const q = s => 'abcdefgh'[s & 7] + ((s >> 3) + 1); return q(m & 63) + q(m >> 6 & 63) + (m >> 16 ? 'm' : ''); };
+  const askFairy = (ms, time, skip) => {
+    try {
+      const L = E.legal(), ok = skip ? L.filter(m => !skip.includes(m)) : L; if (!ok.length) return null;
+      fairy('position startpos' + (ms.length ? ' moves ' + ms.map(uci).join(' ') : ''));
+      const out = fairy('go movetime ' + (ok.length === 1 ? 60 : time) + (skip ? ' searchmoves ' + ok.map(uci).join(' ') : ''));
+      const best = (out.find(l => l.startsWith('bestmove')) || '').split(' ')[1], m = ok.find(x => uci(x) === best); let score = 0;
+      for (const l of out) { const x = l.match(/score (cp|mate) (-?\d+)/); if (x) score = x[1] === 'cp' ? +x[2] : +x[2] > 0 ? 20000 : -20000; }
+      return m === undefined ? null : { move: m, score, fs: 1 };
+    } catch { fairy = null; return null; }
+  };
+  const think = (q, o) => (fairy && q.opt.fs && askFairy(q.moves, q.opt.fs, o.skip)) || E.think(o);
   const setup = ms => { E.load(E.START); let cs = null; for (const m of ms) { const s = E.turn; E.make(m); cs = E.updateCount(cs, s); } return E.countRem(cs); };
   on(q => {
+    if (q.fairy) {
+      const out = [];
+      FairyModule({ wasmBinary: q.fairy, print: l => out.push(l), printErr: () => {} }).then(M => {
+        M._fs_init(); const c = s => { out.length = 0; M.ccall('fs_cmd', null, ['string'], [s]); return out.slice(); };
+        c('uci'); c('setoption name UCI_Variant value makruk'); c('setoption name Hash value 32'); fairy = c; send({ ready: 1 });
+      }).catch(() => send({ ready: 0 })); return;
+    }
     const me = ++run;
-    if (q.reset) { E.clearTT(); return; }
+    if (q.reset) { E.clearTT(); if (fairy) try { fairy('ucinewgame'); } catch { fairy = null; } return; }
     if (q.stop) return;
     if (q.scan) {                                        // ประเมินทุกตำแหน่งของเกมที่จบแล้ว
       const o = []; for (let i = 0; i <= q.moves.length; i++) { const c = setup(q.moves.slice(0, i)), x = E.legal().length ? E.think({ ms: 90, ...c }) : null; o.push(x ? [Math.max(-1000, Math.min(1000, x.score)), x.move] : [E.inCheck() ? -1000 : 0, 0]); }
       send({ id: q.id, scan: o }); return;
     }
-    const cr = setup(q.moves); let r = E.think({ ...q.opt, ...cr });
+    const cr = setup(q.moves); let r = think(q, { ...q.opt, ...cr });
     if (r && q.bad && q.bad.includes(r.move)) {        // เคยแพ้แนวนี้ ลองตาอื่นถ้าคะแนนไม่ด้อยกว่ากันมาก
-      const a = E.think({ ...q.opt, ...cr, skip: q.bad }); if (a && a.score > r.score - 45) r = a;
+      const a = think(q, { ...q.opt, ...cr, skip: q.bad }); if (a && a.score > r.score - 45) r = a;
     }
-    send({ id: q.id, move: r && r.move, score: r && r.score, depth: r && r.depth, nodes: r && r.nodes });
-    if (!q.ponder || !r || cr.rem < 200) return;
+    send({ id: q.id, fs: r && r.fs, move: r && r.move, score: r && r.score, depth: r && r.depth, nodes: r && r.nodes });
+    if (!q.ponder || !r || (cr.rem < 200 && !fairy)) return;
     setup([...q.moves, r.move]);                       // คิดต่อระหว่างรอคน ทีละช่วงสั้น ๆ
-    let n = 0; const go = () => { if (me !== run || n++ > 24 || !E.legal().length) return; E.think({ ms: 700 }); setTimeout(go, 15); };
+    let n = 0; const go = () => { if (me !== run || n++ > 24 || !E.legal().length) return; if (!(fairy && askFairy([...q.moves, r.move], 700))) E.think({ ms: 700 }); setTimeout(go, 15); };
     setTimeout(go, 400);
   });
 }
-let post, onBot = () => {};
+let post, onBot = () => {}, fstate = '';                 // fstate: '' ยังไม่โหลด, load, on, off
 const local = () => { let h; botMain(MakrukEngine(WEIGHTS), m => onBot(m), f => h = f); post = q => setTimeout(() => h({ ...q, ponder: false }), 60); };
 try {
-  const w = new Worker(URL.createObjectURL(new Blob([wsrc], { type: 'text/javascript' })));
-  w.onmessage = e => onBot(e.data); w.onerror = e => { e.preventDefault(); local(); if (busy) ask(); }; post = q => w.postMessage(q);
+  spawn(wsrc, false);
 } catch { local(); }
+function spawn(src, fs) {
+  const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  w.onmessage = e => { if ('ready' in e.data) return fairyReady(w, e.data.ready); onBot(e.data); };
+  w.onerror = e => { e.preventDefault(); if (fs && fstate !== 'on') { fairyReady(w, 0); return; } fstate = 'off'; try { spawn(wsrc, false); } catch { local(); } if (busy === 1) ask(); else if (busy) { busy = 0; draw(); } };
+  if (!fs) post = q => w.postMessage(q); return w;
+}
+// โหลด Fairy-Stockfish เมื่อเลือกระดับยากขึ้นไป ระหว่างรอหรือถ้าโหลดไม่ได้ใช้บอทเดิม
+function loadFairy() {
+  if (fstate || G.lv < 3) return; fstate = 'load';
+  const s = document.createElement('script'); s.src = 'fairy-engine.js'; s.onerror = () => { fstate = 'off'; draw(); };
+  s.onload = () => { try {
+    const F = self.FAIRY, b = atob(F.wasm), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    spawn(F.js + '\n' + wsrc, true).postMessage({ fairy: u.buffer }, [u.buffer]); self.FAIRY = null;
+  } catch { fstate = 'off'; draw(); } };
+  document.head.append(s);
+}
+function fairyReady(w, ok) {
+  if (!ok) { fstate = 'off'; w.terminate(); draw(); return; }
+  fstate = 'on'; const old = post; old({ stop: 1 }); post = q => w.postMessage(q); draw();
+}
 
 // ---------- สถานะเกม ----------
 const E = MakrukEngine(WEIGHTS), KEY = 'makruk-v1';
@@ -868,7 +913,7 @@ function draw() {
   }
   $('msg').className = live && end ? 'end' : ''; $('msg').children[0].textContent = a; $('msg').children[1].textContent = b;
   $('lv').value = G.lv;
-  const st = G.stat[G.lv] || [0, 0, 0]; $('stat').textContent = `สถิติระดับ${LV[G.lv].n}: ชนะ ${st[0]} เสมอ ${st[1]} แพ้ ${st[2]}`;
+  const st = G.stat[G.lv] || [0, 0, 0]; $('stat').textContent = `สถิติระดับ${LV[G.lv].n}: ชนะ ${st[0]} เสมอ ${st[1]} แพ้ ${st[2]}${G.lv < 3 || !fstate ? '' : ' · ' + { load: 'กำลังโหลดเอนจิน…', on: 'Fairy-Stockfish', off: 'ใช้เอนจินสำรอง' }[fstate]}`;
   $('undo').disabled = !G.moves.some((_, i) => i % 2 === G.me); $('hint').disabled = !myTurn(); $('give').disabled = !!end || !G.moves.length;
   $('give').textContent = giveArm ? 'ยืนยันแพ้?' : 'ยอมแพ้';
   $('prev').disabled = view === 0; $('next').disabled = view === hist.length - 1; $('back').hidden = !rev; $('act').hidden = !!rev; $('askb').hidden = !!rev || !cloud || G.share !== undefined || !log.length;
@@ -908,15 +953,15 @@ function finish() {
 }
 function ask() {
   busy = 1; const id = ++req, t0 = Date.now(), l = LV[G.lv], n = G.moves.length;
-  G.low = Math.min(G.low, G.lv);
+  loadFairy(); G.low = Math.min(G.low, G.lv);
   // ต้นเกมให้ระดับสูงสุ่มเปิดหมากเล็กน้อย จะได้ไม่ซ้ำทุกเกม
   const opt = G.lv >= 3 && n < 6 ? { depth: 6, all: true, noise: 24 } : l.o;
-  onBot = r => { if (r.id !== id || !busy) return; const go = () => { if (id !== req) return; busy = 0; if (r.move) play(r.move); }; setTimeout(go, Math.max(0, 450 - (Date.now() - t0))); };
+  onBot = r => { if (r.id !== id || !busy) return; const go = () => { if (id !== req) return; busy = 0; if (r.fs) G.eng = 'fs'; if (r.move) play(r.move); }; setTimeout(go, Math.max(0, 450 - (Date.now() - t0))); };
   post({ id, moves: G.moves, opt, ponder: l.ponder, bad: G.lv >= 3 && n >= 6 ? G.learn[E.fen()] : 0 }); draw();
 }
 function cancel() { req++; busy = 0; hintM = 0; sel = -1; giveArm = 0; post({ stop: 1 }); }
 function begin(side) {
-  cancel(); post({ reset: 1 }); G.me = side === 2 ? Math.random() * 2 | 0 : side; G.moves = []; G.over = null; G.done = G.aid = false; G.tm = {}; rev = null; G.low = G.lv; G.flip = G.me === 1;
+  cancel(); post({ reset: 1 }); G.me = side === 2 ? Math.random() * 2 | 0 : side; G.moves = []; G.over = null; G.done = G.aid = false; G.eng = 'js'; G.tm = {}; rev = null; G.low = G.lv; G.flip = G.me === 1;
   sync(); view = 0; save(); all(); if (E.turn !== G.me) ask();
 }
 $('new').onclick = () => $('dlg').showModal(); $('cx').onclick = () => $('dlg').close();
@@ -928,7 +973,7 @@ $('undo').onclick = () => {
 };
 $('hint').onclick = () => {
   if (!myTurn()) return; busy = 2; G.aid = true; const id = ++req;
-  onBot = r => { if (r.id !== id) return; busy = 0; hintM = r.move; draw(); }; post({ id, moves: G.moves, opt: { ms: 1500 } }); draw();
+  onBot = r => { if (r.id !== id) return; busy = 0; hintM = r.move; draw(); }; post({ id, moves: G.moves, opt: { ms: 1500, fs: 1000 } }); draw();
 };
 $('flip').onclick = () => { G.flip = !G.flip; save(); draw(); };
 $('give').onclick = () => {
@@ -939,7 +984,7 @@ $('sty').innerHTML = STY.map((n, i) => `<option value="${i}">${n}</option>`).joi
 $('sty').onchange = e => { G.pst = +e.target.value; save(); draw(); };
 $('snd').onclick = () => { G.snd = !G.snd; save(); draw(); knock(420); };
 $('lv').innerHTML = LV.map((l, i) => `<option value="${i}">ระดับ${l.n} (${l.d})</option>`).join('');
-$('lv').onchange = e => { G.lv = +e.target.value; if (!G.moves.length) G.low = G.lv; save(); if (busy === 1) { cancel(); ask(); } draw(); };
+$('lv').onchange = e => { G.lv = +e.target.value; loadFairy(); if (!G.moves.length) G.low = G.lv; save(); if (busy === 1) { cancel(); ask(); } draw(); };
 const go = v => { view = Math.max(0, Math.min(hist.length - 1, v)); sel = -1; all(); };
 $('prev').onclick = () => go(view - 1); $('next').onclick = () => go(view + 1);
 $('mv').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(+b.dataset.v); };
@@ -989,7 +1034,7 @@ let log = [], cloud = null, uid = ''; try { log = JSON.parse(localStorage.getIte
 const saveLog = () => { try { localStorage.setItem(LKEY, JSON.stringify(log.slice(0, 150))); } catch {} };
 const pack = ms => ms.map(m => A64[m & 63] + A64[m >> 6 & 63]).join('');
 function record() {
-  const tm = Object.values(G.tm), g = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), lv: G.low, me: G.me, res: end.w < 0 ? 0 : end.w === G.me ? 1 : -1, why: end.t, mv: [...G.moves], tm: { ...G.tm }, aid: !!G.aid, avg: tm.length ? Math.round(tm.reduce((a, b) => a + b, 0) / tm.length) : 0 };
+  const tm = Object.values(G.tm), g = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), lv: G.low, me: G.me, res: end.w < 0 ? 0 : end.w === G.me ? 1 : -1, why: end.t, mv: [...G.moves], tm: { ...G.tm }, aid: !!G.aid, eng: G.eng || 'js', avg: tm.length ? Math.round(tm.reduce((a, b) => a + b, 0) / tm.length) : 0 };
   log.unshift(g); log.length = Math.min(log.length, 150);
   if (g.res > 0 && g.lv >= 3) learn(g);
   saveLog(); scan(g);
@@ -1015,7 +1060,7 @@ async function flush() {                                // ส่งเฉพา
   if (!cloud || G.share !== true || sending) return; sending = true;
   try {
     let any = false;
-    for (const g of log.filter(x => !x.sent && (x.an || x.mv.length < 6 || Date.now() - x.t > 9e4))) { await cloud.doc(`games/${uid}/list/${g.id}`).set({ t: g.t, lv: g.lv, me: g.me, res: g.res, why: g.why, aid: g.aid, mv: pack(g.mv), tm: Object.entries(g.tm).map(x => x.join(':')).join(' '), an: g.an ? { avg: g.an.avg, n: g.an.n } : null, v: 1 }); g.sent = 1; any = true; saveLog(); }
+    for (const g of log.filter(x => !x.sent && (x.an || x.mv.length < 6 || Date.now() - x.t > 9e4))) { await cloud.doc(`games/${uid}/list/${g.id}`).set({ t: g.t, lv: g.lv, me: g.me, res: g.res, why: g.why, aid: g.aid, eng: g.eng || 'js', mv: pack(g.mv), tm: Object.entries(g.tm).map(x => x.join(':')).join(' '), an: g.an ? { avg: g.an.avg, n: g.an.n } : null, v: 1 }); g.sent = 1; any = true; saveLog(); }
     if (any || G.nickd) { await cloud.doc('games/' + uid).set({ nick: G.nick, stat: JSON.stringify(G.stat), t: Date.now() }); G.nickd = false; save(); }
     note = '';
   } catch { note = 'ส่งไม่สำเร็จ บัญชีนี้อาจไม่มีสิทธิ์บันทึก ใช้ปุ่ม “คัดลอก” ส่งให้เจ้าของเกมแทนได้'; }
@@ -1044,7 +1089,7 @@ function drawStats() {
 $('log').onclick = async e => {
   const a = e.target.closest('[data-r]'), c = e.target.closest('[data-c]');
   if (a) return review(log[+a.dataset.r]);
-  if (c) { const g = log[+c.dataset.c], t = ['MR1', (G.nick || '-').replace(/\|/g, ' '), 'lv' + g.lv, 'me' + g.me, 'res' + g.res, g.aid ? 'aid' : 'solo', pack(g.mv)].join('|'); let ok = true; try { await navigator.clipboard.writeText(t); } catch { ok = false; } c.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้'; setTimeout(() => c.textContent = 'คัดลอก', 1800); }
+  if (c) { const g = log[+c.dataset.c], t = ['MR1', (G.nick || '-').replace(/\|/g, ' '), 'lv' + g.lv, 'me' + g.me, 'res' + g.res, (g.aid ? 'aid' : 'solo') + (g.eng === 'fs' ? '-fs' : ''), pack(g.mv)].join('|'); let ok = true; try { await navigator.clipboard.writeText(t); } catch { ok = false; } c.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้'; setTimeout(() => c.textContent = 'คัดลอก', 1800); }
 };
 function review(g) {
   cancel(); rev = g; const X = MakrukEngine(WEIGHTS); hist = [{ pcs: startPieces(), m: 0 }];
@@ -1084,7 +1129,7 @@ const boot = d => {
   if (!LV[G.lv]) G.lv = 3;
   if (!STY[G.pst]) G.pst = 0; if (G.names) G.pst = 1; delete G.names;
   try { E.load(E.START); for (const m of G.moves) { if (!E.legal().includes(m)) throw 0; E.make(m); } } catch { G.moves = []; G.over = null; G.done = false; }
-  sync(); view = G.moves.length; t0u = Date.now(); all(); if (location.hash === '#stats') drawStats(); if (!end && E.turn !== G.me) ask();
+  sync(); view = G.moves.length; t0u = Date.now(); all(); if (location.hash === '#stats') drawStats(); loadFairy(); if (!end && E.turn !== G.me) ask();
 };
 window.claude?.hot?.snapshot?.(() => G);
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);

@@ -1,0 +1,181 @@
+diff --git a/src/main.cpp b/src/main.cpp
+index bd6e70b..3c8fdec 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -36,19 +36,20 @@
+ 
+ using namespace Stockfish;
+ 
+-#ifdef UNIVERSAL_BINARY
+-namespace Stockfish {
++#include <emscripten.h>
++#include <sstream>
+ 
+-int main(int argc, char* argv[]);
+-#endif
++// Entry points for the browser build: fs_init() once, then fs_cmd() per UCI line
++static UCIEngine* uciEngine = nullptr;
+ 
+-int main(int argc, char* argv[]) {
+-
+-    std::cout << engine_info() << std::endl;
++extern "C" {
+ 
++EMSCRIPTEN_KEEPALIVE void fs_init() {
++    static char  name[] = "fairy";
++    static char* argv[] = {name, nullptr};
+     pieceMap.init();
+     variants.init();
+-    CommandLine::init(argc, argv);
++    CommandLine::init(1, argv);
+     UCI::init(Options);
+     Tune::init(Options);
+     PSQT::init(variants.find(Options["UCI_Variant"])->second);
+@@ -56,17 +57,14 @@ int main(int argc, char* argv[]) {
+     Position::init();
+     Bitbases::init();
+     Endgames::init();
+-    UCIEngine uci(argc, argv);
+-
+-    uci.loop();
+-
+-    Threads.destroy();
+-    variants.clear_all();
+-    pieceMap.clear_all();
+-    delete XBoard::stateMachine;
+-    return 0;
++    uciEngine = new UCIEngine(1, argv);
+ }
+ 
+-#ifdef UNIVERSAL_BINARY
++EMSCRIPTEN_KEEPALIVE void fs_cmd(const char* line) {
++    std::istringstream in(line);
++    std::cin.clear();
++    std::cin.rdbuf(in.rdbuf());
++    uciEngine->loop();
++    std::cout.flush();
++}
+ }
+-#endif
+diff --git a/src/thread.cpp b/src/thread.cpp
+index b9eade1..5cacf89 100644
+--- a/src/thread.cpp
++++ b/src/thread.cpp
+@@ -56,16 +56,9 @@ Thread::Thread(Search::SharedState&                    sharedState,
+     idx(n),
+     idxInNuma(numaN),
+     totalNuma(totalNumaCount),
+-    nthreads(sharedState.options["Threads"]),
+-    stdThread(
+-      create_native_thread(NativeThreadOptions{}.setLargeStack(true), &Thread::idle_loop, this)) {
+-
+-    if (!stdThread.joinable())
+-    {
+-        std::cerr << "Failed to create search thread\n";
+-        std::exit(EXIT_FAILURE);
+-    }
++    nthreads(sharedState.options["Threads"]) {
+ 
++    searching = false;
+     wait_for_search_finished();
+ 
+     run_custom_job([this, &binder, &sharedState, &sm, n]() {
+@@ -88,8 +81,6 @@ Thread::~Thread() {
+     assert(!searching);
+ 
+     exit = true;
+-    start_searching();
+-    stdThread.join();
+ }
+ 
+ // Wakes up the thread that will start the search
+@@ -105,59 +96,17 @@ void Thread::clear_worker() {
+ }
+ 
+ // Blocks on the condition variable until the thread has finished searching
+-void Thread::wait_for_search_finished() {
++void Thread::wait_for_search_finished() {}
+ 
+-    std::unique_lock<std::mutex> lk(mutex);
+-    cv.wait(lk, [&] { return !searching; });
+-}
+-
+-// Launching a function in the thread
+-void Thread::run_custom_job(std::function<void()> f) {
+-    {
+-        std::unique_lock<std::mutex> lk(mutex);
+-        cv.wait(lk, [&] { return !searching; });
+-        jobFunc   = std::move(f);
+-        searching = true;
+-    }
+-    cv.notify_one();
+-}
++// Single-threaded WebAssembly build: run the job on the calling thread
++void Thread::run_custom_job(std::function<void()> f) { f(); }
+ 
+ void Thread::ensure_network_replicated() { worker->ensure_network_replicated(); }
+ 
+ // Thread gets parked here, blocked on the condition variable
+ // when the thread has no work to do.
+ 
+-void Thread::idle_loop() {
+-    while (true)
+-    {
+-        std::unique_lock<std::mutex> lk(mutex);
+-        searching = false;
+-        cv.notify_one();  // Wake up anyone waiting for search finished
+-        // Start ponder search from separate thread to prevent deadlock
+-        if (Threads.size() && this == Threads.main_thread() && XBoard::stateMachine
+-            && XBoard::stateMachine->ponderMove.load() != MOVE_NONE)
+-        {
+-            ++XBoard::stateMachine->ponderThreads;
+-            NativeThread t =
+-              create_native_thread(NativeThreadOptions{}.setLargeStack(true),
+-                                   &XBoard::StateMachine::start_pending_ponder,
+-                                   static_cast<XBoard::StateMachine*>(XBoard::stateMachine));
+-            t.detach();
+-        }
+-        cv.wait(lk, [&] { return searching; });
+-
+-        if (exit)
+-            return;
+-
+-        std::function<void()> job = std::move(jobFunc);
+-        jobFunc                   = nullptr;
+-
+-        lk.unlock();
+-
+-        if (job)
+-            job();
+-    }
+-}
++void Thread::idle_loop() {}
+ 
+ Search::SearchManager* ThreadPool::main_manager() { return main_thread()->worker->main_manager(); }
+ 
+diff --git a/src/thread.h b/src/thread.h
+index aac0608..6f9d8cd 100644
+--- a/src/thread.h
++++ b/src/thread.h
+@@ -106,7 +106,6 @@ class Thread {
+     std::condition_variable   cv;
+     size_t                    idx, idxInNuma, totalNuma, nthreads;
+     bool                      exit = false, searching = true;  // Set before starting std::thread
+-    NativeThread              stdThread;
+     NumaReplicatedAccessToken numaAccessToken;
+ };
+ 
+diff --git a/src/uci.cpp b/src/uci.cpp
+index 1603f3a..d67e145 100644
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -543,7 +543,8 @@ void UCIEngine::loop() {
+         cmd += std::string(argv[i]) + " ";
+ 
+     // XBoard state machine
+-    XBoard::stateMachine = new XBoard::StateMachine(engine->position(), engine->state_list());
++    if (!XBoard::stateMachine)
++        XBoard::stateMachine = new XBoard::StateMachine(engine->position(), engine->state_list());
+     // UCCI banmoves state
+     std::vector<Move> banmoves = {};
+ 
