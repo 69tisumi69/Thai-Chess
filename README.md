@@ -2,7 +2,7 @@
 
 เล่นเลย: https://69tisumi69.github.io/Thai-Chess/
 
-เกมหมากรุกไทยเล่นกับบอท 5 ระดับ เล่นได้บนคอม แท็บเล็ต และมือถือ ไม่ต้องมีเซิร์ฟเวอร์ เปิด `index.html` ได้เลย (ฟอนต์โหลดจาก Google Fonts)
+เกมหมากรุกไทยเล่นกับบอท 5 ระดับ เล่นได้บนคอม แท็บเล็ต และมือถือ ไม่ต้องมีเซิร์ฟเวอร์ เปิดจากเว็บครั้งแรกแล้วเล่นต่อแบบไม่ต่อเน็ตได้
 
 ## ความสามารถ
 
@@ -16,8 +16,10 @@
 
 | ที่อยู่ | คืออะไร |
 | --- | --- |
-| `index.html`, `fairy-engine.js` | ไฟล์ที่ build แล้ว ห้ามแก้ตรง ๆ |
+| `index.html`, `fairy-engine.js`, `sw.js` | ไฟล์ที่ build แล้ว ห้ามแก้ตรง ๆ |
 | `fairy/` | Fairy-Stockfish ฉบับเบราว์เซอร์ พร้อมแพตช์และวิธีสร้างใหม่ |
+| `src/sw.js` | เก็บเกมไว้ในเครื่องให้เล่นแบบไม่ต่อเน็ต |
+| `fonts/` | ฟอนต์ Sarabun และ Srisakdi (สัญญาอนุญาต OFL) |
 | `icons/`, `manifest.json` | ไอคอนเกม (สร้างด้วย `tools/icon.py`) |
 | `src/page.html` | หน้าเกมและ UI |
 | `src/engine.js` | กติกาและเอนจิน (alpha-beta, transposition table) |
@@ -28,9 +30,10 @@
 ## พัฒนาต่อ
 
 ```sh
-node build.js          # สร้าง index.html และ fairy-engine.js
+node build.js          # สร้าง index.html, fairy-engine.js และ sw.js
 node test/perft.js     # ตรวจกติกาการเดิน
 node test/fairy.js     # ตรวจ Fairy-Stockfish
+python3 test/offline.py # ตัดเน็ตแล้วเล่น
 python3 test/e2e.py    # เล่นจริงผ่านเบราว์เซอร์ (ต้องมี playwright)
 ```
 
@@ -51,4 +54,4 @@ FAIRY=/path/to/stockfish node match.js 1 300 2000 "fs:nodes 100000"
 
 ## สัญญาอนุญาต
 
-โค้ดทั้งหมดใน repo นี้ใช้ [GNU GPLv3](LICENSE) เอนจินระดับสูงมาจาก [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) โดยทีม Fairy-Stockfish และ Stockfish ซึ่งใช้ GPLv3 เช่นกัน รายละเอียดการแก้ไขอยู่ใน [`fairy/`](fairy/README.md)
+โค้ดใน repo นี้ใช้ [GNU GPLv3](LICENSE) เอนจินระดับสูงมาจาก [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) โดยทีม Fairy-Stockfish และ Stockfish ซึ่งใช้ GPLv3 เช่นกัน รายละเอียดการแก้ไขอยู่ใน [`fairy/`](fairy/README.md)
