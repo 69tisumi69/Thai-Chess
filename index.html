@@ -41,7 +41,7 @@ nav{display:flex;flex:none;background:var(--deep);border-radius:12px;padding:3px
 nav a{color:var(--soft);text-decoration:none;font-weight:600;min-height:42px;padding:0 13px;border-radius:9px;display:flex;align-items:center;white-space:nowrap}
 nav a[aria-current]{background:var(--jade);color:#fff}h1{white-space:nowrap}
 .sub #app{display:block;min-height:0;padding-bottom:14px}.sub #top{width:min(100%,1160px);margin-inline:auto}
-.sub #opt,.sub .who,.sub #frame,.sub #side{display:none}body:not(.rules) #how,body:not(.stats) #st,body:not(.options) #cf{display:none}
+.sub .who,.sub #frame,.sub #side{display:none}body:not(.rules) #how,body:not(.home) #hm,body:not(.stats) #st,body:not(.options) #cf{display:none}
 @media(max-width:480px){h1{font-size:clamp(23px,6.8vw,32px)}#top{gap:6px}nav a{padding:0 7px;font-size:15px}}
 @media(max-width:380px){nav a{padding:0 8px;font-size:15px}}
 .who{width:var(--b);display:flex;align-items:center;gap:10px;min-height:34px;font-weight:600}
@@ -76,7 +76,7 @@ nav a[aria-current]{background:var(--jade);color:#fff}h1{white-space:nowrap}
 [hidden]{display:none!important}.row{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.row button{padding-inline:4px;font-size:15px}
 #askb{border:1.5px solid var(--gold);border-radius:12px;padding:12px 14px}#askb p{margin:0 0 10px;font-size:15px}#askb[hidden]{display:none}
 #act button{font-size:14px;padding-inline:1px}
-#opt{width:var(--b)}#opt label{font-weight:600;font-size:15px}#stat{font-size:15px;color:var(--soft)}
+#opt label{font-weight:600;font-size:15px}#stat{font-size:15px;color:var(--soft)}
 .sw{display:flex;align-items:center;justify-content:space-between;background:none;border-color:transparent;padding-inline:2px}.sw::after{content:'';flex:none;width:46px;height:26px;border-radius:13px;background:radial-gradient(circle at 13px 50%,#fff3dc 9px,#0000 10px),#7d4a40}.sw[aria-checked=true]::after{background:radial-gradient(circle at 33px 50%,#fff3dc 9px,#0000 10px),#12a190}
 select{appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:8px 34px 8px 12px;font:600 16px/1.3 Sarabun,sans-serif;color:var(--ink);border:1px solid #a3513f;border-radius:10px;cursor:pointer;text-overflow:ellipsis;
  background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23f2c14e' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 12px center}
@@ -87,23 +87,22 @@ select:hover{border-color:var(--gold)}option{background:#4a0711;color:#fff3dc}
 @media(min-width:760px) and (orientation:portrait){#app{--b:min(100vw - 48px,100vh - 440px,860px)}h1{font-size:42px}#mv{height:170px}}
 @media(min-width:760px) and (orientation:landscape){
  #app{--b:min(100vw - 380px,100vh - 190px,780px);--b:min(100vw - 380px,100dvh - 190px,780px);grid-template-columns:var(--b) minmax(280px,360px);justify-content:center;column-gap:36px;padding:16px 24px 32px;min-height:100vh;align-content:center;grid-template-rows:auto auto auto auto}
- #top{grid-column:1;grid-row:1}#opt{grid-column:2;grid-row:1;width:100%;align-self:center}#w1{grid-row:2}#frame{grid-row:3}#w0{grid-row:4}#side{grid-column:2;grid-row:2/5;width:100%;align-content:stretch;grid-template-rows:none;grid-auto-rows:auto}
+ #top{grid-column:1;grid-row:1}#w1{grid-row:2}#frame{grid-row:3}#w0{grid-row:4}#side{grid-column:2;grid-row:1/5;width:100%;align-content:stretch;grid-template-rows:none;grid-auto-rows:auto}
  #side{display:flex;flex-direction:column}#mv{flex:1 1 136px;height:auto;min-height:136px;contain:size}h1{font-size:42px}
 }
-dialog{border:2px solid var(--gold);border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 32px))}
-dialog::backdrop{background:#2a0307c4}dialog h2{font-size:30px;margin-bottom:12px}dialog .row{margin-bottom:10px}
-dialog p{margin:0 0 12px;color:var(--soft);font-size:15px}#drl{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}#drl button{font-size:15px;padding:8px 4px}#drl small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+
+
+#drl{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}#drl button{font-size:15px;padding:8px 4px}#drl small{display:block;font-weight:400;color:var(--soft);font-size:13px}
 .clock{font:700 20px/1 Sarabun,sans-serif;font-variant-numeric:tabular-nums;background:var(--deep);color:var(--ink);border-radius:8px;padding:6px 10px;margin-inline-start:auto}.cap+.clock{margin-inline-start:8px}.clock.low{background:#ffd9cf;color:#a10d10}#clk2{display:none;font-weight:700;font-variant-numeric:tabular-nums}
-dialog .pick{display:grid;justify-items:center;gap:2px;padding:8px}dialog .pick svg{width:64px;height:64px}
+
 @media(orientation:landscape) and (max-height:520px) and (min-width:560px){
  #app{--b:min(100vh - 28px,54vw);--b:min(100dvh - 28px,54vw);grid-template-columns:var(--b) minmax(0,360px);grid-template-rows:auto auto auto;column-gap:22px;row-gap:8px;padding:14px 16px;min-height:0;justify-content:center;align-content:start}
- #frame{grid-column:1;grid-row:1/4}#opt{grid-column:2;grid-row:2;width:100%}#top{grid-column:2;grid-row:1;width:100%}#side{grid-column:2;grid-row:3;width:100%;gap:8px;grid-template-rows:none}.who{display:none}h1{font-size:26px}#mv{flex:none;height:120px;min-height:0;contain:none}#clk2{display:block}
+ #frame{grid-column:1;grid-row:1/4}#top{grid-column:2;grid-row:1;width:100%}#side{grid-column:2;grid-row:3;width:100%;gap:8px;grid-template-rows:none}.who{display:none}h1{font-size:26px}#mv{flex:none;height:120px;min-height:0;contain:none}#clk2{display:block}
 }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <main id="app">
  <header id="top"><h1>หมากรุกไทย</h1><nav aria-label="หน้า"><a href="#play">เล่น</a><a href="#stats">สถิติ</a><a href="#rules">วิธีเล่น</a><a href="#options">ตั้งค่า</a></nav></header>
- <div id="opt"><select id="lv" aria-label="ระดับบอท"></select></div>
  <div class="who" id="w1"></div>
  <div id="frame"><div id="board"><div id="sq"></div><div id="pcs"></div></div><div class="crd" id="fl"></div><div class="crd" id="rk"></div></div>
  <div class="who" id="w0"></div>
@@ -140,6 +139,22 @@ dialog .pick{display:grid;justify-items:center;gap:2px;padding:8px}dialog .pick 
 #st label{display:block;font-weight:600;margin-bottom:5px}#nick{width:100%;max-width:340px;min-height:46px;padding:8px 12px;font:16px Sarabun,sans-serif;color:var(--ink);background:#380409;border:1px solid #a3513f;border-radius:10px}#st .sw{width:100%;max-width:340px;margin-top:8px}#shn{font-size:15px;max-width:60ch}#bh{margin-top:30px}#st .row{margin:10px 0 14px}#rt{width:100%;padding:10px 12px;font:16px Sarabun,sans-serif;color:var(--ink);background:#380409;border:1px solid #a3513f;border-radius:10px;resize:vertical}#st .fb{display:grid;place-items:center;margin:0;min-height:44px;background:var(--bg);border:1px solid #a3513f;border-radius:10px;cursor:pointer;font-size:15px}.fb:focus-within{outline:3px solid #7fe3d3}.fb input{position:absolute;width:1px;height:1px;opacity:0}#lvs h3{margin:22px 0 4px;color:var(--gold)}#lvs dl{display:grid;grid-template-columns:1fr auto;margin:0}#lvs dd,#lvs dt{margin:0;padding:5px 0;border-bottom:1px solid #a3513f66}
 </style>
 <style>
+#hm{background:radial-gradient(120% 90% at 50% 0,#8d1b27 0,var(--bg) 70%);padding:22px max(5vw,16px) 48px;min-height:calc(100vh - 70px)}#hm>div{max-width:1100px;margin-inline:auto;display:grid;gap:22px 44px}
+#hm h2{font-size:32px;margin-bottom:12px}
+#cont{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--deep);border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px}#cont b{display:block;font-size:18px;color:var(--ink)}#cont span{color:var(--soft);font-size:15px}#cont button{flex:none;padding-inline:20px}
+#lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#lv button{display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 10px;align-items:center;text-align:start;padding:6px 10px;min-height:66px}#lv button:last-child{grid-column:1/-1}
+#lv svg{grid-row:1/3;width:48px;height:48px;background:var(--teak);border-radius:8px}#lv b{font-size:17px;align-self:end;line-height:1.2}#lv span{align-self:start;font-weight:400;font-size:14px;color:var(--soft)}#lv [aria-pressed=true] span{color:#d9fff8}#lv [aria-pressed=true]{outline:2px solid #7fe3d3}
+#go{display:grid;gap:12px;align-content:start}#foe{display:none}#start{font-size:20px;min-height:56px}#ct{margin:0;font-size:15px;color:var(--soft);text-align:center}#ct a{color:var(--gold)}#hm .hint2{margin:-6px 0 12px;color:var(--soft);font-size:15px}
+#sd button{display:flex;align-items:center;justify-content:center;gap:6px}#sd svg{width:30px;height:30px;margin-block:-4px}
+@media(min-width:800px){#hm>div{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);padding-top:14px}#cont{grid-column:1/-1}#lv button{min-height:84px;grid-template-columns:62px minmax(0,1fr)}#lv svg{width:62px;height:62px}#foe{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;background:var(--deep);border-radius:14px;padding:14px;margin-top:54px}#foe svg{width:120px;height:120px;background:var(--teak);border-radius:10px}#foe b{display:block;font-size:24px;color:var(--gold)}#foe span{color:var(--soft)}#dr{grid-column:1/-1}}
+</style>
+<section id="hm"><div>
+ <div id="cont" hidden><span></span><button class="go" id="res">เล่นต่อ</button></div>
+ <div><h2>เลือกคู่ต่อสู้</h2><div id="lv"></div></div>
+ <div id="go"><div id="foe"></div><div class="row" id="sd"></div><button class="go" id="start">เริ่มเล่น</button><p id="ct"></p></div>
+ <div id="dr"><h2>ฝึกไล่จน</h2><p class="hint2">บอทเหลือขุนตัวเดียว ไล่ให้จนก่อนครบศักดิ์หมาก</p><div id="drl"></div></div>
+</div></section>
+<style>
 #cf{background:var(--deep);padding:30px max(5vw,16px) 56px;min-height:calc(100vh - 70px)}#cf>div{max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:30px 48px}
 #cf h2{font-size:32px;margin-bottom:12px}#cf label{display:block;font-weight:600;margin-bottom:6px}#cf p,#cf small{display:block;margin:8px 0 0;color:var(--soft);font-size:15px}#cf .sw{width:100%}
 #demo b{font-size:10px}
@@ -161,7 +176,6 @@ dialog .pick{display:grid;justify-items:center;gap:2px;padding:8px}dialog .pick 
  <dl><dt>เรือ 2 ลำ</dt><dd>8</dd><dt>เรือ 1 ลำ</dt><dd>16</dd><dt>โคน 2 ตัว</dt><dd>22</dd><dt>ม้า 2 ตัว</dt><dd>32</dd><dt>โคน 1 ตัว</dt><dd>44</dd><dt>ม้า 1 ตัว หรือเม็ดล้วน</dt><dd>64</dd></dl></div></div>
  <p id="cred">บอทระดับยากและเซียนใช้ <a href="https://github.com/fairy-stockfish/Fairy-Stockfish">Fairy-Stockfish</a> เกมนี้เป็นซอฟต์แวร์เสรีภายใต้สัญญาอนุญาต GPLv3 ไม่มีการรับประกัน <a href="https://github.com/69tisumi69/Thai-Chess">ดูซอร์สโค้ด</a></p>
 </section>
-<dialog id="dlg"><h2>เริ่มเกมใหม่</h2><div class="row"><button class="pick" data-s="0"></button><button class="pick" data-s="1"></button></div><div class="row"><button data-s="2">สุ่มฝ่าย</button><button id="cx">เล่นเกมเดิมต่อ</button></div><p id="dtc"></p><h2>ฝึกไล่จน</h2><p>บอทเหลือขุนตัวเดียว ไล่ให้จนก่อนครบศักดิ์หมาก</p><div id="drl"></div></dialog>
 <script>
 // ===== เอนจินหมากรุกไทย (กติกา + การค้นหา) =====
 // ตา 0..63 = แถว*8+คอลัมน์ (ก๑ = 0), ฝ่าย 0 = ขาว 1 = ดำ
@@ -929,7 +943,7 @@ const loadFairy = () => { if (LV[G.lv].o.fs || G.fen) needFairy(); };
 
 // ---------- สถานะเกม ----------
 const E = MakrukEngine(WEIGHTS), KEY = 'makruk-v1';
-G = { moves: [], fen: null, drill: null, prac: {}, tc: 0, clk: null, me: 0, lv: 3, low: 3, tm: {}, nick: '', learn: {}, flip: false, snd: true, pst: 0, aid: false, over: null, stat: {} };
+G = { moves: [], fen: null, drill: null, prac: {}, tc: 0, on: false, pick: 3, side: 0, clk: null, me: 0, lv: 3, low: 3, tm: {}, nick: '', learn: {}, flip: false, snd: true, pst: 0, aid: false, over: null, stat: {} };
 let hist = [], view = 0, sel = -1, legal = [], end = null, busy = 0, req = 0, hintM = 0, count = null, els = new Map(), giveArm = 0, rev = null, t0u = 0, cT = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
 const startPieces = f => { E.load(f || E.START); const a = []; for (let s = 0; s < 64; s++) if (E.board[s]) a.push({ id: s, p: E.board[s], up: false, s }); return a; };
@@ -1000,7 +1014,7 @@ function draw() {
     b = G.fen ? `ไล่จนด้วย${DRILL[G.drill[0]]} · นับ ${count.n} จาก ${count.limit}` : count ? `ศักดิ์${count.type === 'piece' ? 'หมาก' : 'กระดาน'}: ฝ่าย${SIDE[count.side]}นับ ${count.n} จาก ${count.limit}` : hintM ? 'คำใบ้: ช่องที่มีกรอบเขียว' : `ฝ่าย${SIDE[E.turn]} ตาที่ ${(G.moves.length >> 1) + 1}`;
   }
   $('msg').className = live && end ? 'end' : ''; $('msg').children[0].textContent = a; $('msg').children[1].textContent = b;
-  $('lv').value = G.lv;
+  
   const st = G.stat[G.lv] || [0, 0, 0], pr = G.fen && (G.prac[G.drill[0]] || [0, 0]);
   $('stat').textContent = pr ? `${DRILL[G.drill[0]]}: สำเร็จ ${pr[0]} จาก ${pr[1]} ข้อ` : `สถิติระดับ${LV[G.lv].n}: ชนะ ${st[0]} เสมอ ${st[1]} แพ้ ${st[2]}${!LV[G.lv].o.fs || !fstate ? '' : ' · ' + { load: 'กำลังโหลดเอนจิน…', on: 'Fairy-Stockfish', off: 'ใช้เอนจินสำรอง' }[fstate]}`;
   $('undo').disabled = !!G.clk || !G.moves.some((_, i) => i % 2 === G.me); $('hint').disabled = !myTurn(); $('give').disabled = !!end || !G.moves.length;
@@ -1072,21 +1086,31 @@ function ask() {
 function cancel() { const was = busy; req++; busy = 0; hintM = 0; sel = -1; giveArm = 0; if (was) startBot(); else post({ stop: 1 }); }
 function fresh(me) {
   cancel(); post({ reset: 1 }); G.me = me; G.moves = []; G.over = null; G.done = G.aid = false; G.eng = 'js'; G.tm = {}; rev = null; G.low = G.lv; G.flip = me === 1;
-  newClock(); loadFairy(); t0u = Date.now(); sync(); view = 0; save(); all(); if (E.turn !== G.me) ask();
+  G.on = true; newClock(); loadFairy(); t0u = Date.now(); sync(); view = 0; save(); all(); to('#play'); if (E.turn !== G.me) ask();
 }
-function begin(side) { G.fen = G.drill = null; fresh(side === 2 ? Math.random() * 2 | 0 : side); }
+function begin(side) { G.fen = G.drill = null; G.lv = G.pick; fresh(side === 2 ? Math.random() * 2 | 0 : side); }
 function drill(k, i) {                                  // ฝึกไล่จน: ถือขาว บอทเหลือขุนตัวเดียว
   const L = ENDGAMES[k]; if (i == null) { const o = G.drill && G.drill[0] === k ? G.drill[1] : -1; i = (o + 1 + (o < 0 ? Math.random() * L.length | 0 : 0)) % L.length; }
   G.fen = L[i][0]; G.drill = [k, i]; fresh(0);
 }
 $('drl').innerHTML = Object.keys(DRILL).map(k => `<button data-k="${k}">${DRILL[k]}<small>นับ ${DLIM[k]}</small></button>`).join('');
-$('drl').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { $('dlg').close(); drill(b.dataset.k); } };
+$('drl').onclick = e => { const b = e.target.closest('[data-k]'); if (b) drill(b.dataset.k); };
 $('again').onclick = () => drill(...G.drill); $('nextd').onclick = () => drill(G.drill[0]);
 $('tc').innerHTML = [0, 3, 5, 10, 15, 30].map(m => `<option value="${m}">${m ? `ฝ่ายละ ${m} นาที` : 'ไม่จับเวลา'}</option>`).join('');
 $('tc').onchange = e => { G.tc = +e.target.value; if (!G.moves.length) newClock(); save(); draw(); };
-$('new').onclick = () => { $('dtc').textContent = G.tc ? `จับเวลาฝ่ายละ ${G.tc} นาที (เปลี่ยนได้ในแท็บตั้งค่า)` : 'ไม่จับเวลา (เปลี่ยนได้ในแท็บตั้งค่า)'; $('dlg').showModal(); }; $('cx').onclick = () => $('dlg').close();
-$('dlg').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { $('dlg').close(); begin(+b.dataset.s); } else if (e.target === $('dlg')) $('dlg').close(); };
-$('dlg').querySelectorAll('.pick').forEach((b, i) => b.innerHTML = art(6, i, 0) + `<span>ฝ่าย${SIDE[i]}${i ? '' : ' (เดินก่อน)'}</span>`);
+$('new').onclick = () => to('#home'); $('res').onclick = () => to('#play'); $('start').onclick = () => begin(G.side);
+$('lv').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; G.pick = +b.dataset.l; if (LV[G.pick].o.fs) needFairy(); save(); drawHome(); $('lv').querySelector(`[data-l="${G.pick}"]`).focus({ preventScroll: true }); };
+$('sd').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; G.side = +b.dataset.s; save(); drawHome(); $('sd').children[G.side].focus({ preventScroll: true }); };
+// หน้าแรก: เจ็ดระดับแทนด้วยหมากเจ็ดตัว จากเบี้ยถึงขุน
+const FACE = { 0: 1, 1: 7, 2: 2, 5: 3, 6: 4, 3: 5, 4: 6 };
+function drawHome() {
+  const run = G.on && G.moves.length && !end, l = LV[G.pick], a = G.stat[G.pick] || [0, 0, 0];
+  $('cont').hidden = !run; if (run) $('cont').firstElementChild.innerHTML = `<b>${G.fen ? 'ฝึกไล่จนด้วย' + DRILL[G.drill[0]] : 'เกมค้างไว้ ระดับ' + LV[G.lv].n}</b>ตาที่ ${(G.moves.length >> 1) + 1} ${E.turn === G.me ? 'ถึงตาคุณ' : 'ตาบอท'}`;
+  $('lv').innerHTML = ORD.map(i => { const w = G.stat[i] && G.stat[i][0]; return `<button data-l="${i}" aria-pressed="${i === G.pick}">${art(FACE[i], 1, 0)}<b>${LV[i].n}</b><span>${w ? 'ชนะแล้ว ' + w : LV[i].d}</span></button>`; }).join('');
+  $('foe').innerHTML = `${art(FACE[G.pick], 1, 0)}<div><b>${l.n}</b>${l.d}<br><span>ชนะ ${a[0]} เสมอ ${a[1]} แพ้ ${a[2]}</span></div>`;
+  $('sd').innerHTML = [0, 1, 2].map(i => `<button data-s="${i}" aria-pressed="${i === G.side}">${i < 2 ? art(6, i, 0) + SIDE[i] : 'สุ่มฝ่าย'}</button>`).join('');
+  $('ct').innerHTML = `${G.side === 0 ? 'ขาวเดินก่อน · ' : ''}${G.tc ? `จับเวลาฝ่ายละ ${G.tc} นาที` : 'ไม่จับเวลา'} <a href="#options">เปลี่ยน</a>`;
+}
 $('undo').onclick = () => {
   cancel(); do { G.moves.pop(); delete G.tm[G.moves.length]; } while (G.moves.length % 2 !== G.me);
   G.over = null; G.aid = true; sync(); view = G.moves.length; save(); all();
@@ -1103,8 +1127,6 @@ $('give').onclick = () => {
 $('sty').innerHTML = STY.map((n, i) => `<option value="${i}">${n}</option>`).join('');
 $('sty').onchange = e => { G.pst = +e.target.value; save(); draw(); };
 $('snd').onclick = () => { G.snd = !G.snd; save(); draw(); knock(420); };
-$('lv').innerHTML = ORD.map(i => `<option value="${i}">ระดับ${LV[i].n} (${LV[i].d})</option>`).join('');
-$('lv').onchange = e => { G.lv = +e.target.value; loadFairy(); if (!G.moves.length) G.low = G.lv; save(); if (busy === 1) { cancel(); ask(); } draw(); };
 const go = v => { view = Math.max(0, Math.min(hist.length - 1, v)); sel = -1; all(); };
 $('prev').onclick = () => go(view - 1); $('next').onclick = () => go(view + 1);
 $('mv').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(+b.dataset.v); };
@@ -1237,9 +1259,9 @@ $('log').onclick = async e => {
 function review(g) {
   tick(); cancel(); rev = g; cT = 0; const X = MakrukEngine(WEIGHTS); hist = [{ pcs: startPieces(), m: 0 }];
   for (const m of g.mv) { X.make(m); hist.push({ pcs: step(hist[hist.length - 1].pcs, m), m, chk: X.inCheck() }); }
-  view = g.an && g.an.bad.length ? Math.min(...g.an.bad.map(x => x[0])) : 0; location.hash = '#play'; all();
+  view = g.an && g.an.bad.length ? Math.min(...g.an.bad.map(x => x[0])) : 0; to('#play'); all();
 }
-$('back').onclick = () => { rev = null; cT = t0u = Date.now(); sync(); view = G.moves.length; all(); if (!end && E.turn !== G.me) ask(); };
+$('back').onclick = () => { rev = null; if (!G.on) to('#home'); cT = t0u = Date.now(); sync(); view = G.moves.length; all(); if (!end && E.turn !== G.me) ask(); };
 
 // ---------- วิธีเดิน ----------
 const WALK = [
@@ -1259,11 +1281,12 @@ $('walk').innerHTML = WALK.map(([t, n, d, l]) => `<div><svg viewBox="0 0 100 100
 }
 // ---------- แท็บ ----------
 const tab = () => {
-  const n = { '#rules': 'rules', '#stats': 'stats', '#options': 'options' }[location.hash], h = !!n; document.body.className = n ? 'sub ' + n : ''; if (n === 'stats') drawStats();
-  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (n || 'play') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const n = { '#rules': 'rules', '#stats': 'stats', '#options': 'options' }[location.hash] || (location.hash === '#play' && (G.on || rev) ? '' : 'home'), h = !!n; document.body.className = n ? 'sub ' + n : ''; if (n === 'stats') drawStats(); if (n === 'home') drawHome();
+  document.querySelectorAll('nav a').forEach(a => a.hash === (n && n !== 'home' ? location.hash : '#play') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   scrollTo(0, 0); if (!h) { const c = $('mv').querySelector('.cur'); if (c) $('mv').scrollTop = c.offsetTop - $('mv').offsetTop - 60; }
 };
-addEventListener('hashchange', tab); tab();
+addEventListener('hashchange', tab);
+function to(h) { if (location.hash === h) tab(); else location.hash = h; }
 
 // ---------- เล่นแบบไม่ต่อเน็ต (เฉพาะเมื่อเปิดจากเว็บของเกมเอง) ----------
 if ('serviceWorker' in navigator && self === top && /^http/.test(location.protocol)) {
@@ -1278,12 +1301,12 @@ if ('serviceWorker' in navigator && self === top && /^http/.test(location.protoc
 const boot = d => {
   let s = d && d.moves ? d : null; if (!s) try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (s && Array.isArray(s.moves)) G = { ...G, ...s };
-  if (!LV[G.lv]) G.lv = 3;
+  if (!LV[G.lv]) G.lv = 3; if (!s || s.pick == null) { G.pick = G.lv; G.on = G.moves.length > 0; } if (!LV[G.pick]) G.pick = 3; if (![0, 1, 2].includes(G.side)) G.side = 0;
   if (!STY[G.pst]) G.pst = 0; if (G.names) G.pst = 1; delete G.names;
   if (G.fen && !(G.drill && ENDGAMES[G.drill[0]] && ENDGAMES[G.drill[0]].some(x => x[0] === G.fen))) { G.fen = G.drill = null; G.moves = []; }
   if (G.clk && !(Array.isArray(G.clk.left) && G.clk.left.every(Number.isFinite))) G.clk = null; cT = Date.now();
   try { E.load(G.fen || E.START); for (const m of G.moves) { if (!E.legal().includes(m)) throw 0; E.make(m); } } catch { G.moves = []; G.over = null; G.done = false; }
-  sync(); view = G.moves.length; t0u = Date.now(); all(); if (location.hash === '#stats') drawStats(); loadFairy(); if (!end && E.turn !== G.me) ask();
+  sync(); view = G.moves.length; t0u = Date.now(); all(); tab(); loadFairy(); if (!end && E.turn !== G.me) ask();
 };
 window.claude?.hot?.snapshot?.(() => G);
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);

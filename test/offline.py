@@ -9,15 +9,21 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     c = p.chromium.launch().new_context(viewport={'width': 390, 'height': 844}); g = c.new_page()
     g.on('pageerror', lambda e: print('ERR', e))
+    def start(lv='', side='0'):
+        g.click('nav a[href="#play"]'); g.wait_for_timeout(80)
+        if g.locator('#new').is_visible(): g.click('#new')
+        g.wait_for_selector('#start')
+        if lv: g.click(f'[data-l="{lv}"]')
+        g.click(f'[data-s="{side}"]'); g.click('#start'); g.wait_for_selector('#board')
     g.goto('http://127.0.0.1:8766/'); g.click('nav a[href="#options"]'); g.wait_for_function("document.querySelector('#off').textContent.includes('ได้แล้ว')", timeout=20000)
     srv.shutdown(); srv.server_close(); c.set_offline(True)
-    g.close(); g = c.new_page(); g.on('pageerror', lambda e: print('ERR', e)); g.goto('http://127.0.0.1:8766/?x=1#play')
+    g.close(); g = c.new_page(); g.on('pageerror', lambda e: print('ERR', e)); g.goto('http://127.0.0.1:8766/?x=1#play'); start('3')
     g.wait_for_function("/Fairy/.test(document.querySelector('#stat').textContent)", timeout=20000)
     def mv(a, z):
         q = g.locator('#board').bounding_box()
         for s in (a, z): g.mouse.click(q['x'] + ('abcdefgh'.index(s[0]) + .5) * q['width'] / 8, q['y'] + (8.5 - int(s[1])) * q['height'] / 8)
     for lv in ('1', '4'):
-        g.select_option('#lv', lv); g.click('#new'); g.click('[data-s="0"]')
+        start(lv)
         for a, z in [('a3', 'a4'), ('h3', 'h4'), ('b1', 'd2'), ('d1', 'c2')]:
             mv(a, z); g.wait_for_timeout(100); g.wait_for_function("document.querySelector('#msg strong').textContent.includes('คุณ')", timeout=20000)
         print('ออฟไลน์ ระดับ', lv, 'เดินไป', g.locator('#mv button').count(), 'ตา')

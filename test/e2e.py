@@ -3,7 +3,7 @@ from pathlib import Path
 URL = (Path(__file__).parent.parent / 'index.html').as_uri()
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_context(viewport={'width':1024,'height':700}).new_page();g.on('pageerror',lambda e:print('ERR',e))
-    g.goto(URL);g.wait_for_timeout(300);g.select_option('#lv','1')
+    g.goto(URL);g.wait_for_timeout(300);g.click('[data-l="1"]');g.click('#start')
     # ผู้เล่นสุ่มผ่าน UI จนจบเกม
     n=0
     while n<150:
@@ -13,7 +13,7 @@ with sync_playwright() as p:
         ok=g.evaluate("""()=>{const c=[...document.querySelectorAll('#sq button')],k=(b)=>b.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:0}));
           const o=c.filter(b=>/ขาว/.test(b.ariaLabel)).sort(()=>Math.random()-.5);for(const b of o){k(b);const t=c.filter(x=>x.classList.contains('to'));if(t.length){k(t[Math.random()*t.length|0]);return 1}k(b)}return 0}""");n+=ok
     print(n,g.locator('#msg').inner_text().replace('\n',' | '),g.locator('#stat').inner_text());pass
-    g.click('#new');g.click('[data-s="0"]');g.select_option('#lv','4')
+    g.click('#new');g.click('[data-l="4"]');g.click('#start')
     import time
     def mv(a,z):
         q=g.locator('#board').bounding_box()
