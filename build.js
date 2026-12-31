@@ -12,6 +12,7 @@ fs.writeFileSync(path.join(__dirname, 'fairy-engine.js'), engine);
 const html = src('page.html')
   .replace('/*FAIRYV*/', hash(engine))
   .replace('/*ENGINE*/', () => src('engine.js').split('if (typeof module')[0])
+  .replace('/*ENDGAMES*/', () => src('endgames.json'))
   .replace('/*WEIGHTS*/', () => '[' + rows.join(',\n') + ']');
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);
 console.log('index.html', html.length, 'ตัวอักษร');

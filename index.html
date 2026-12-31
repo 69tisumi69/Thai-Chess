@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>หมากรุกไทย</title>
-<meta name="claude:search" content="เกมหมากรุกไทย (Makruk, Thai chess) เล่นกับบอท 5 ระดับ ตั้งแต่หัดเดินถึงเซียน บนกระดานไม้สักกรอบลงรักปิดทองพื้นแดงชาด มีคำใบ้ ย้อนตา กลับกระดาน บันทึกตาเดิน นับศักดิ์กระดานและศักดิ์หมากอัตโนมัติ มีแท็บสถิติผู้เล่น ดูเกมเก่าพร้อมจุดที่พลาด และแท็บวิธีเล่น เล่นได้ทั้งคอม แท็บเล็ต และมือถือ">
+<meta name="claude:search" content="เกมหมากรุกไทย (Makruk, Thai chess) เล่นกับบอท 7 ระดับ ตั้งแต่หัดเดินถึงเซียน ตั้งจับเวลาได้ มีโหมดฝึกไล่จน บนกระดานไม้สักกรอบลงรักปิดทองพื้นแดงชาด มีคำใบ้ ย้อนตา กลับกระดาน บันทึกตาเดิน นับศักดิ์กระดานและศักดิ์หมากอัตโนมัติ มีแท็บสถิติผู้เล่น ดูเกมเก่าพร้อมจุดที่พลาด และแท็บวิธีเล่น เล่นได้ทั้งคอม แท็บเล็ต และมือถือ">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#6f0e1b">
 <link rel="artifact-thumbnail" href="icons/thumb.png">
@@ -94,22 +94,26 @@ select:hover{border-color:var(--gold)}option{background:#4a0711;color:#fff3dc}
 }
 dialog{border:2px solid var(--gold);border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 32px))}
 dialog::backdrop{background:#2a0307c4}dialog h2{font-size:30px;margin-bottom:12px}dialog .row{margin-bottom:10px}
+dialog p{margin:0 0 12px;color:var(--soft);font-size:15px}#drl{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}#drl button{font-size:15px;padding:8px 4px}#drl small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.clock{font:700 20px/1 Sarabun,sans-serif;font-variant-numeric:tabular-nums;background:var(--deep);color:var(--ink);border-radius:8px;padding:6px 10px;margin-inline-start:auto}.cap+.clock{margin-inline-start:8px}.clock.low{background:#ffd9cf;color:#a10d10}#clk2{display:none;font-weight:700;font-variant-numeric:tabular-nums}#tcn{color:var(--soft);font-size:14px}
 dialog .pick{display:grid;justify-items:center;gap:2px;padding:8px}dialog .pick svg{width:64px;height:64px}
 @media(orientation:landscape) and (max-height:520px) and (min-width:560px){
  #app{--b:min(100vh - 28px,54vw);--b:min(100dvh - 28px,54vw);grid-template-columns:var(--b) minmax(0,360px);grid-template-rows:auto auto auto;column-gap:22px;row-gap:8px;padding:14px 16px;min-height:0;justify-content:center;align-content:start}
- #frame{grid-column:1;grid-row:1/4}#opt{grid-column:2;grid-row:2;width:100%}#top{grid-column:2;grid-row:1;width:100%}#side{grid-column:2;grid-row:3;width:100%;gap:8px;grid-template-rows:none}.who{display:none}h1{font-size:26px}#mv{flex:none;height:120px;min-height:0;contain:none}
+ #frame{grid-column:1;grid-row:1/4}#opt{grid-column:2;grid-row:2;width:100%}#top{grid-column:2;grid-row:1;width:100%}#side{grid-column:2;grid-row:3;width:100%;gap:8px;grid-template-rows:none}.who{display:none}h1{font-size:26px}#mv{flex:none;height:120px;min-height:0;contain:none}#clk2{display:block}
 }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <main id="app">
  <header id="top"><h1>หมากรุกไทย</h1><nav aria-label="หน้า"><a href="#play">เล่น</a><a href="#stats">สถิติ</a><a href="#rules">วิธีเล่น</a></nav></header>
  <div id="opt"><select id="lv" aria-label="ระดับบอท"></select><button id="set-b" aria-expanded="false" aria-controls="menu">ตั้งค่า</button>
-   <div id="menu" hidden><label for="sty">แบบตัวหมาก</label><select id="sty"></select><button class="sw" id="snd" role="switch">เสียงเดินหมาก</button><button class="sw" id="flip" role="switch">กลับด้านกระดาน</button><p id="off" hidden></p></div></div>
+   <div id="menu" hidden><label for="sty">แบบตัวหมาก</label><select id="sty"></select><label for="tc">จับเวลา</label><select id="tc"></select><small id="tcn" hidden>เริ่มใช้ตั้งแต่เกมหน้า</small><button class="sw" id="snd" role="switch">เสียงเดินหมาก</button><button class="sw" id="flip" role="switch">กลับด้านกระดาน</button><p id="off" hidden></p></div></div>
  <div class="who" id="w1"></div>
  <div id="frame"><div id="board"><div id="sq"></div><div id="pcs"></div></div><div class="crd" id="fl"></div><div class="crd" id="rk"></div></div>
  <div class="who" id="w0"></div>
  <section id="side">
   <div id="msg" aria-live="polite"><strong></strong><span></span></div>
+  <div id="clk2" hidden></div>
+  <div class="row" id="prow" hidden><button id="again">ลองข้อนี้ใหม่</button><button class="go" id="nextd">ข้อต่อไป</button></div>
   <button class="go" id="back" hidden>กลับไปเกมปัจจุบัน</button>
   <div id="askb" hidden><p>ให้เจ้าของเกมใช้บันทึกเกมที่คุณเล่นจบแล้ว ไปปรับบอทให้เก่งขึ้นไหม? ส่งเฉพาะตาเดิน เวลาคิด ผลเกม และชื่อเล่นถ้าคุณตั้งไว้</p><div class="row"><button class="go" id="yes">อนุญาต</button><button id="no">ไม่ส่ง</button></div></div>
   <div class="row" id="act"><button class="go" id="new">เกมใหม่</button><button id="undo">ย้อนตา</button><button id="hint">คำใบ้</button><button id="give">ยอมแพ้</button></div>
@@ -136,11 +140,13 @@ dialog .pick{display:grid;justify-items:center;gap:2px;padding:8px}dialog .pick 
 #big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:22px}#big b{display:block;font-size:32px;line-height:1.1;color:var(--gold)}#big span{font-size:14px;color:var(--soft)}
 .lvb{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 10px;align-items:center;margin-bottom:12px}.lvb div{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#6b1c22}.lvb i{height:100%}.lvb small{grid-column:2;font-size:14px;color:var(--soft)}
 #log{list-style:none;margin:0;padding:0}#log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #a3513f66}#log b.w{color:#5fd6c4}#log b.l{color:#ff9c86}#log b.d{color:var(--gold)}#log small{display:block;font-size:14px;color:var(--soft)}#log button{font-size:14px;padding:6px 10px}
-#st label{display:block;font-weight:600;margin-bottom:5px}#nick{width:100%;max-width:340px;min-height:46px;padding:8px 12px;font:16px Sarabun,sans-serif;color:var(--ink);background:#380409;border:1px solid #a3513f;border-radius:10px}#st .sw{width:100%;max-width:340px;margin-top:8px}#shn{font-size:15px;max-width:60ch}
+#st label{display:block;font-weight:600;margin-bottom:5px}#nick{width:100%;max-width:340px;min-height:46px;padding:8px 12px;font:16px Sarabun,sans-serif;color:var(--ink);background:#380409;border:1px solid #a3513f;border-radius:10px}#st .sw{width:100%;max-width:340px;margin-top:8px}#shn{font-size:15px;max-width:60ch}#bh{margin-top:30px}#st .row{margin:10px 0 14px}#rt{width:100%;padding:10px 12px;font:16px Sarabun,sans-serif;color:var(--ink);background:#380409;border:1px solid #a3513f;border-radius:10px;resize:vertical}#st .fb{display:grid;place-items:center;margin:0;min-height:44px;background:var(--bg);border:1px solid #a3513f;border-radius:10px;cursor:pointer;font-size:15px}.fb:focus-within{outline:3px solid #7fe3d3}.fb input{position:absolute;width:1px;height:1px;opacity:0}#lvs h3{margin:22px 0 4px;color:var(--gold)}#lvs dl{display:grid;grid-template-columns:1fr auto;margin:0}#lvs dd,#lvs dt{margin:0;padding:5px 0;border-bottom:1px solid #a3513f66}
 </style>
 <section id="st"><div id="sg"><div><h2>ผลงานของคุณ</h2><div id="big"></div><div id="lvs"></div></div>
  <div><h2>เกมล่าสุด</h2><ul id="log"></ul></div>
- <div><h2>ผู้เล่น</h2><label for="nick">ชื่อเล่น (ไม่ใส่ก็ได้)</label><input id="nick" maxlength="24" autocomplete="off"><button class="sw" id="shr" role="switch">ส่งบันทึกเกมให้เจ้าของเกม</button><p id="shn"></p></div></div></section>
+ <div><h2>ผู้เล่น</h2><label for="nick">ชื่อเล่น (ไม่ใส่ก็ได้)</label><input id="nick" maxlength="24" autocomplete="off"><button class="sw" id="shr" role="switch">ส่งบันทึกเกมให้เจ้าของเกม</button><p id="shn"></p>
+  <h2 id="bh">สำรองข้อมูล</h2><p>สถิติเก็บในเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์จะหาย</p><div class="row"><button id="bc">คัดลอกข้อมูลสำรอง</button><button id="bf">บันทึกเป็นไฟล์</button></div>
+  <label for="rt">กู้คืน</label><textarea id="rt" rows="2" placeholder="วางข้อมูลสำรองที่นี่"></textarea><div class="row"><label class="fb">เลือกไฟล์<input type="file" id="ri" accept=".txt,text/plain"></label><button id="rg" disabled>กู้คืน</button></div><p id="bn" aria-live="polite"></p></div></div></section>
 <section id="how"><div id="set"><div id="setb"></div><div><h2>ตั้งกระดาน</h2><p>แถวหลังเรียงจากริมเข้าใน เรือ ม้า โคน แล้วเป็นขุนกับเม็ด เบี้ยทั้งแปดตั้งที่แถวที่สาม ขุนของแต่ละฝ่ายอยู่ทางซ้ายมือของตัวเอง ขุนจึงไม่ได้ตั้งตรงกัน ฝ่ายขาวเดินก่อน แล้วสลับกันเดินฝ่ายละตา</p><p>ในเกมนี้ แตะตัวหมากแล้วแตะช่องปลายทาง หรือลากไปวางก็ได้ จุดเขียวคือช่องที่เดินได้ วงแหวนเขียวคือหมากที่กินได้</p></div></div>
  <h2>วิธีเดินหมาก</h2><div id="walk"></div><h2 class="mt">การจบเกมและการนับศักดิ์</h2>
  <div id="cnt"><div><h3>แพ้ ชนะ เสมอ</h3><p>รุกจนคือชนะ เบี้ยเดินถึงแถวที่หกนับจากฝั่งตัวเองจะหงายเป็นเบี้ยหงาย เดินเหมือนเม็ด หากฝ่ายที่ถึงตาไม่มีตาเดินและไม่ถูกรุก (อับ) หรือเกิดตำแหน่งเดิมซ้ำสามครั้ง ถือว่าเสมอ</p></div>
@@ -149,7 +155,7 @@ dialog .pick{display:grid;justify-items:center;gap:2px;padding:8px}dialog .pick 
  <dl><dt>เรือ 2 ลำ</dt><dd>8</dd><dt>เรือ 1 ลำ</dt><dd>16</dd><dt>โคน 2 ตัว</dt><dd>22</dd><dt>ม้า 2 ตัว</dt><dd>32</dd><dt>โคน 1 ตัว</dt><dd>44</dd><dt>ม้า 1 ตัว หรือเม็ดล้วน</dt><dd>64</dd></dl></div></div>
  <p id="cred">บอทระดับยากและเซียนใช้ <a href="https://github.com/fairy-stockfish/Fairy-Stockfish">Fairy-Stockfish</a> เกมนี้เป็นซอฟต์แวร์เสรีภายใต้สัญญาอนุญาต GPLv3 ไม่มีการรับประกัน <a href="https://github.com/69tisumi69/Thai-Chess">ดูซอร์สโค้ด</a></p>
 </section>
-<dialog id="dlg"><h2>เริ่มเกมใหม่</h2><div class="row"><button class="pick" data-s="0"></button><button class="pick" data-s="1"></button></div><div class="row"><button data-s="2">สุ่มฝ่าย</button><button id="cx">เล่นเกมเดิมต่อ</button></div></dialog>
+<dialog id="dlg"><h2>เริ่มเกมใหม่</h2><div class="row"><button class="pick" data-s="0"></button><button class="pick" data-s="1"></button></div><div class="row"><button data-s="2">สุ่มฝ่าย</button><button id="cx">เล่นเกมเดิมต่อ</button></div><p id="dtc"></p><h2>ฝึกไล่จน</h2><p>บอทเหลือขุนตัวเดียว ไล่ให้จนก่อนครบศักดิ์หมาก</p><div id="drl"></div></dialog>
 <script>
 // ===== เอนจินหมากรุกไทย (กติกา + การค้นหา) =====
 // ตา 0..63 = แถว*8+คอลัมน์ (ก๑ = 0), ฝ่าย 0 = ขาว 1 = ดำ
@@ -722,6 +728,59 @@ const WEIGHTS = [95,95,95,95,95,95,95,95,77,81,91,101,81,84,101,106,77,100,117,1
 289,269,275,271,275,266,264,271,275,269,270,272,273,276,283,280,279,282,282,280,285,281,282,283,284,284,281,292,286,278,283,283,
 -26,-36,-26,-19,-25,-18,-6,-10,-7,3,7,9,6,7,16,9,6,13,13,15,-4,6,6,12,6,8,8,6,-4,0,18,6,
 -2,-7,2,-2,28,5,22,66,-5,8,-21,4,-4,9,8,29,51,7,-39,0,6,-4,-6,-3,5,9,-3,-3,-3,-14,34,0];
+const ENDGAMES = {"rm": [["8/8/4R3/5K2/1M6/8/5k2/8 w", 5],
+["6R1/8/7k/8/8/8/5K2/2M5 w", 7],
+["8/1k6/8/8/2K5/5R2/3M4/8 w", 7],
+["6k1/8/8/8/R3K3/8/8/M7 w", 7],
+["2K5/8/1R6/8/8/3M4/k7/8 w", 7],
+["4k3/2K5/8/8/1R4M1/8/8/8 w", 9],
+["8/8/R7/3K1k2/8/8/6M1/8 w", 9],
+["8/k7/8/6R1/8/8/8/5K1M w", 9],
+["6M1/K7/8/8/8/1R6/8/4k3 w", 10],
+["8/8/8/2M2k2/8/8/4R3/4K3 w", 11],
+["8/1M6/7R/8/8/5k2/8/3K4 w", 11],
+["5k2/8/8/8/8/4M3/3R4/2K5 w", 11]], "r": [["8/8/8/8/2K5/3R4/8/7k w", 6],
+["K7/8/8/8/8/1R6/8/k7 w", 8],
+["8/2K5/8/8/7k/6R1/8/8 w", 9],
+["8/2K5/8/8/8/8/6k1/2R5 w", 10],
+["5k2/8/1K6/8/8/4R3/8/8 w", 11],
+["8/8/4k3/2R5/4K3/8/8/8 w", 11],
+["1R5K/8/8/8/8/6k1/8/8 w", 11],
+["8/K7/2R5/8/8/8/8/5k2 w", 11],
+["8/8/8/8/7R/8/7K/2k5 w", 11],
+["2K5/8/8/8/8/R7/3k4/8 w", 12],
+["8/2k5/6R1/8/8/8/4K3/8 w", 12],
+["7R/8/8/8/7K/8/8/3k4 w", 12]], "sm": [["2M5/8/6k1/8/8/8/K7/4S3 w", 21],
+["1M6/8/8/8/4S3/K7/8/5k2 w", 30],
+["8/8/4S3/8/8/8/5M1k/K7 w", 33],
+["8/8/8/k7/8/3MS3/8/4K3 w", 33],
+["8/5K2/k1S5/3M4/8/8/8/8 w", 33],
+["8/8/8/8/8/3S1K2/1M6/1k6 w", 33],
+["1S5k/8/8/8/8/4M3/1K6/8 w", 34],
+["7M/8/8/K7/6S1/8/7k/8 w", 35],
+["2M5/8/7k/4S3/8/4K3/8/8 w", 35],
+["3k4/7S/8/1K6/8/6M1/8/8 w", 36],
+["8/2M4S/8/8/8/8/1K3k2/8 w", 37]], "ss": [["8/8/6k1/3SK3/8/7S/8/8 w", 9],
+["k7/8/8/3S4/3S4/8/8/2K5 w", 10],
+["1k4S1/8/8/S7/5K2/8/8/8 w", 11],
+["8/2K5/4S3/8/8/4S3/8/7k w", 12],
+["8/k7/8/8/K4S2/3S4/8/8 w", 12],
+["6k1/2S5/8/8/1K6/8/8/7S w", 14],
+["1K1k4/5S2/8/8/S7/8/8/8 w", 14],
+["6k1/8/8/8/8/3K3S/6S1/8 w", 16],
+["1K6/8/2S5/8/2S5/8/2k5/8 w", 17],
+["8/8/8/8/kS5K/8/8/2S5 w", 17]], "mmm": [["k7/2K2M2/2M5/8/5M2/8/8/8 w", 9],
+["8/8/4M3/6MM/2K5/7k/8/8 w", 10],
+["8/4k3/M7/2M5/8/8/1K3M2/8 w", 21],
+["8/8/3MM3/8/8/3KM3/8/6k1 w", 24],
+["8/2k5/8/M5M1/5K2/8/M7/8 w", 29],
+["8/8/8/1M1k2M1/5K2/M7/8/8 w", 31],
+["8/2K2M2/8/8/8/6MM/8/6k1 w", 32],
+["2k5/M7/6KM/8/8/8/2M5/8 w", 33],
+["3M4/8/8/8/4M3/1K4M1/8/4k3 w", 35],
+["1M6/M7/8/3k4/8/8/M7/4K3 w", 38],
+["8/5KM1/8/3M4/6M1/4k3/8/8 w", 44],
+["1KM5/8/8/8/1M6/8/2M5/k7 w", 47]]};
 </script>
 <script>
 {
@@ -735,7 +794,12 @@ const LV = [
   { n: 'กลาง', d: 'พลาดบ้าง', o: { depth: 4, all: true, noise: 22 } },
   { n: 'ยาก', d: 'เอาจริง', o: { ms: 1800, fs: 800 } },
   { n: 'เซียน', d: 'เก่งสุด', o: { ms: 6000, fs: 5000 }, ponder: true },
+  // เลขระดับถูกบันทึกในเกมเก่าแล้ว ห้ามสลับ ระดับใหม่ต่อท้ายและจัดลำดับด้วย ORD
+  { n: 'เริ่มเก่ง', d: 'พลาดน้อย', o: { depth: 6, all: true, noise: 14 } },
+  { n: 'ท้าทาย', d: 'ไม่ค่อยพลาด', o: { depth: 9 } },
 ];
+const ORD = [0, 1, 2, 5, 6, 3, 4], easier = (a, b) => ORD.indexOf(a) < ORD.indexOf(b) ? a : b;
+const DRILL = { rm: 'เรือกับเม็ด', r: 'เรือลำเดียว', ss: 'โคนคู่', sm: 'โคนกับเม็ด', mmm: 'เม็ดสามตัว' }, DLIM = { rm: 16, r: 16, ss: 22, sm: 44, mmm: 64 };
 
 // ---------- รูปหมาก: ครึ่งขวาของทรงกลึง สะท้อนเป็นตัวเต็ม ----------
 const turn = pts => {                                  // จุดที่มีค่า 1 ต่อท้าย = มุมคม นอกนั้นโค้ง
@@ -780,37 +844,41 @@ $('app').style.setProperty('--pat', `url("data:image/svg+xml,${encodeURIComponen
 // ---------- บอทใน Worker ----------
 const wsrc = `const W=${JSON.stringify(WEIGHTS)};${MakrukEngine};(${botMain})(MakrukEngine(W),m=>postMessage(m),f=>onmessage=e=>f(e.data));`;
 function botMain(E, send, on) {
-  let run = 0, fairy = null;
+  let run = 0, fairy = null, wait = null;
   // ถาม Fairy-Stockfish: คืนค่า {move, score} หรือ null ถ้าใช้ไม่ได้
   const uci = m => { const q = s => 'abcdefgh'[s & 7] + ((s >> 3) + 1); return q(m & 63) + q(m >> 6 & 63) + (m >> 16 ? 'm' : ''); };
-  const askFairy = (ms, time, skip) => {
+  const askFairy = (ms, time, skip, fen) => {
     try {
       const L = E.legal(), ok = skip ? L.filter(m => !skip.includes(m)) : L; if (!ok.length) return null;
-      fairy('position startpos' + (ms.length ? ' moves ' + ms.map(uci).join(' ') : ''));
+      fairy('position ' + (fen ? 'fen ' + fen + ' - - 0 1' : 'startpos') + (ms.length ? ' moves ' + ms.map(uci).join(' ') : ''));
       const out = fairy('go movetime ' + (ok.length === 1 ? 60 : time) + (skip ? ' searchmoves ' + ok.map(uci).join(' ') : ''));
       const best = (out.find(l => l.startsWith('bestmove')) || '').split(' ')[1], m = ok.find(x => uci(x) === best); let score = 0;
       for (const l of out) { const x = l.match(/score (cp|mate) (-?\d+)/); if (x) score = x[1] === 'cp' ? +x[2] : +x[2] > 0 ? 20000 : -20000; }
       return m === undefined ? null : { move: m, score, fs: 1 };
     } catch { fairy = null; return null; }
   };
-  const think = (q, o) => (fairy && q.opt.fs && askFairy(q.moves, q.opt.fs, o.skip)) || E.think(o);
-  const setup = ms => { E.load(E.START); let cs = null; for (const m of ms) { const s = E.turn; E.make(m); cs = E.updateCount(cs, s); } return E.countRem(cs); };
-  on(q => {
+  const think = (q, o) => (fairy && q.opt.fs && askFairy(q.moves, q.opt.fs, o.skip, q.fen)) || E.think(o);
+  const setup = (ms, fen) => { E.load(fen || E.START); let cs = fen ? E.updateCount(null, 1) : null; for (const m of ms) { const s = E.turn; E.make(m); cs = E.updateCount(cs, s); } return E.countRem(cs); };
+  const handle = q => {
+    if (wait && !q.fairy) { wait.push(q); return; }        // รอเอนจินเปิดเสร็จก่อน
     if (q.fairy) {
-      const out = [];
+      const out = [], ready = v => { const w = wait; wait = null; send({ ready: v }); w.forEach(handle); }; wait = [];
       FairyModule({ wasmBinary: q.fairy, print: l => out.push(l), printErr: () => {} }).then(M => {
         M._fs_init(); const c = s => { out.length = 0; M.ccall('fs_cmd', null, ['string'], [s]); return out.slice(); };
-        c('uci'); c('setoption name UCI_Variant value makruk'); c('setoption name Hash value 32'); fairy = c; send({ ready: 1 });
-      }).catch(() => send({ ready: 0 })); return;
+        c('uci'); c('setoption name UCI_Variant value makruk'); c('setoption name Hash value 32'); fairy = c; ready(1);
+      }).catch(() => { fairy = null; if (wait) ready(0); }); return;
     }
     const me = ++run;
     if (q.reset) { E.clearTT(); if (fairy) try { fairy('ucinewgame'); } catch { fairy = null; } return; }
     if (q.stop) return;
     if (q.scan) {                                        // ประเมินทุกตำแหน่งของเกมที่จบแล้ว
-      const o = []; for (let i = 0; i <= q.moves.length; i++) { const c = setup(q.moves.slice(0, i)), x = E.legal().length ? E.think({ ms: 90, ...c }) : null; o.push(x ? [Math.max(-1000, Math.min(1000, x.score)), x.move] : [E.inCheck() ? -1000 : 0, 0]); }
+const o = []; for (let i = q.moves.length; i >= 0; i--) {   // ไล่จากท้ายเกม ผลที่คิดไว้แล้วช่วยตาก่อนหน้า
+        const ms = q.moves.slice(0, i), c = setup(ms), x = E.legal().length ? (fairy && askFairy(ms, 130)) || E.think({ ms: 90, ...c }) : null;
+        o[i] = x ? [Math.max(-1000, Math.min(1000, x.score)), x.move] : [E.inCheck() ? -1000 : 0, 0];
+      }
       send({ id: q.id, scan: o }); return;
     }
-    const cr = setup(q.moves); let r = think(q, { ...q.opt, ...cr });
+    const cr = setup(q.moves, q.fen); let r = think(q, { ...q.opt, ...cr });
     if (r && q.bad && q.bad.includes(r.move)) {        // เคยแพ้แนวนี้ ลองตาอื่นถ้าคะแนนไม่ด้อยกว่ากันมาก
       const a = think(q, { ...q.opt, ...cr, skip: q.bad }); if (a && a.score > r.score - 45) r = a;
     }
@@ -819,52 +887,59 @@ function botMain(E, send, on) {
     setup([...q.moves, r.move]);                       // คิดต่อระหว่างรอคน ทีละช่วงสั้น ๆ
     let n = 0; const go = () => { if (me !== run || n++ > 24 || !E.legal().length) return; if (!(fairy && askFairy([...q.moves, r.move], 700))) E.think({ ms: 700 }); setTimeout(go, 15); };
     setTimeout(go, 400);
-  });
+  };
+  on(handle);
 }
-let post, onBot = () => {}, fstate = '';                 // fstate: '' ยังไม่โหลด, load, on, off
-const local = () => { let h; botMain(MakrukEngine(WEIGHTS), m => onBot(m), f => h = f); post = q => setTimeout(() => h({ ...q, ponder: false }), 60); };
-try {
-  spawn(wsrc, false);
-} catch { local(); }
-function spawn(src, fs) {
-  const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-  w.onmessage = e => { if ('ready' in e.data) return fairyReady(w, e.data.ready); onBot(e.data); };
-  w.onerror = e => { e.preventDefault(); if (fs && fstate !== 'on') { fairyReady(w, 0); return; } fstate = 'off'; try { spawn(wsrc, false); } catch { local(); } if (busy === 1) ask(); else if (busy) { busy = 0; draw(); } };
-  if (!fs) post = q => w.postMessage(q); return w;
+let post, onBot = () => {}, fstate = '', FB = null, W = null, fwait = [];   // fstate: '' ยังไม่โหลด, load, on, off
+const local = () => { let h; W = null; botMain(MakrukEngine(WEIGHTS), m => onBot(m), f => h = f); post = q => setTimeout(() => h({ ...q, ponder: false }), 60); };
+function newWorker(on, fail) {                           // เปิดบอทตัวใหม่ พร้อม Fairy-Stockfish ถ้าโหลดมาแล้ว
+  const w = new Worker(URL.createObjectURL(new Blob([(FB ? FB.js + '\n' : '') + wsrc], { type: 'text/javascript' })));
+  w.onmessage = e => { if ('ready' in e.data) { if (!e.data.ready) dropFairy(); return; } on(e.data); };
+  w.onerror = e => { e.preventDefault(); w.terminate(); fail(); };
+  if (FB) w.postMessage({ fairy: FB.u }); return w;
 }
-// โหลด Fairy-Stockfish เมื่อเลือกระดับยากขึ้นไป ระหว่างรอหรือถ้าโหลดไม่ได้ใช้บอทเดิม
-function loadFairy() {
-  if (fstate || G.lv < 3) return; fstate = 'load';
-  const s = document.createElement('script'); s.src = 'fairy-engine.js?v=e810bb791b'; s.onerror = () => { fstate = 'off'; draw(); };
+function dropFairy() { FB = null; fstate = 'off'; draw(); }
+function startBot() {                                    // เริ่มใหม่เพื่อหยุดความคิดที่ค้างอยู่ทันที
+  if (W) W.terminate();
+  try {
+    const w = W = newWorker(d => onBot(d), () => { if (w !== W) return; if (FB) { dropFairy(); startBot(); } else local(); resume(); });
+    post = q => w.postMessage(q);
+  } catch { local(); }
+}
+const resume = () => { if (busy === 1) ask(); else if (busy) { busy = 0; draw(); } };
+startBot();
+// โหลด Fairy-Stockfish เมื่อต้องใช้ ระหว่างรอหรือถ้าโหลดไม่ได้ใช้บอทเดิม
+function needFairy(cb) {
+  if (fstate === 'on' || fstate === 'off') return cb && cb(); if (cb) fwait.push(cb); if (fstate) return; fstate = 'load';
+  const s = document.createElement('script'), done = ok => { fstate = ok ? 'on' : 'off'; if (ok) { startBot(); resume(); } draw(); fwait.splice(0).forEach(f => f()); };
+  s.src = 'fairy-engine.js?v=e810bb791b'; s.onerror = () => done(false);
   s.onload = () => { try {
     const F = self.FAIRY, b = atob(F.wasm), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-    spawn(F.js + '\n' + wsrc, true).postMessage({ fairy: u.buffer }, [u.buffer]); self.FAIRY = null;
-  } catch { fstate = 'off'; draw(); } };
+    FB = { js: F.js, u: u.buffer }; self.FAIRY = null; done(true);
+  } catch { FB = null; done(false); } };
   document.head.append(s);
 }
-function fairyReady(w, ok) {
-  if (!ok) { fstate = 'off'; w.terminate(); draw(); return; }
-  fstate = 'on'; const old = post; old({ stop: 1 }); post = q => w.postMessage(q); draw();
-}
+const loadFairy = () => { if (LV[G.lv].o.fs || G.fen) needFairy(); };
 
 // ---------- สถานะเกม ----------
 const E = MakrukEngine(WEIGHTS), KEY = 'makruk-v1';
-G = { moves: [], me: 0, lv: 3, low: 3, tm: {}, nick: '', learn: {}, flip: false, snd: true, pst: 0, aid: false, over: null, stat: {} };
-let hist = [], view = 0, sel = -1, legal = [], end = null, busy = 0, req = 0, hintM = 0, count = null, els = new Map(), giveArm = 0, rev = null, t0u = 0;
+G = { moves: [], fen: null, drill: null, prac: {}, tc: 0, clk: null, me: 0, lv: 3, low: 3, tm: {}, nick: '', learn: {}, flip: false, snd: true, pst: 0, aid: false, over: null, stat: {} };
+let hist = [], view = 0, sel = -1, legal = [], end = null, busy = 0, req = 0, hintM = 0, count = null, els = new Map(), giveArm = 0, rev = null, t0u = 0, cT = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
-const startPieces = () => { E.load(E.START); const a = []; for (let s = 0; s < 64; s++) if (E.board[s]) a.push({ id: s, p: E.board[s], up: false, s }); return a; };
+const startPieces = f => { E.load(f || E.START); const a = []; for (let s = 0; s < 64; s++) if (E.board[s]) a.push({ id: s, p: E.board[s], up: false, s }); return a; };
 function step(list, m) {
   const a = m & 63, b = m >> 6 & 63;
   return list.filter(x => x.s !== b).map(x => x.s === a ? { ...x, s: b, p: m >> 16 ? 2 + (x.p & 8) : x.p, up: x.up || !!(m >> 16) } : x);
 }
 function sync() {                                       // สร้างทุกอย่างใหม่จากรายการตาเดิน
-  hist = [{ pcs: startPieces(), m: 0 }]; count = null;
+  hist = [{ pcs: startPieces(G.fen), m: 0 }]; count = G.fen ? E.updateCount(null, 1) : null;
   for (const m of G.moves) { const s = E.turn; E.make(m); count = E.updateCount(count, s); hist.push({ pcs: step(hist[hist.length - 1].pcs, m), m, chk: E.inCheck() }); }
   legal = E.legal(); judge();
 }
 function judge() {
   end = null;
-  if (G.over) end = { w: G.me ^ 1, t: 'คุณยอมแพ้' };
+  if (typeof G.over === 'string') { const c = +G.over[1]; end = E.counts[c ^ 1] === 1 ? { w: -1, t: 'หมดเวลา แต่อีกฝ่ายเหลือขุนตัวเดียว' } : { w: c ^ 1, t: c === G.me ? 'คุณหมดเวลา' : 'บอทหมดเวลา' }; }
+  else if (G.over) end = { w: G.me ^ 1, t: 'คุณยอมแพ้' };
   else if (!legal.length) end = E.inCheck() ? { w: E.turn ^ 1, t: 'รุกจน' } : { w: -1, t: 'อับ ไม่มีตาเดิน' };
   else if (E.insufficient()) end = { w: -1, t: 'หมากเหลือไม่พอรุกจน' };
   else if (count && count.n > count.limit) end = { w: -1, t: 'นับครบศักดิ์' + (count.type === 'piece' ? 'หมาก' : 'กระดาน') };
@@ -906,25 +981,26 @@ function draw() {
   const bot = me ^ 1, topSide = G.flip ? 0 : 1;
   for (const [el, c] of [[$('w1'), topSide], [$('w0'), topSide ^ 1]]) {
     const have = new Set(h.pcs.map(x => x.id)), cap = hist[0].pcs.filter(x => x.p >> 3 !== c && !have.has(x.id)).sort((a, b) => b.p - a.p);
-    el.innerHTML = `<i style="background:${c ? '#120908' : '#fff3dc'}"></i><span>${c === bot ? 'บอท ' + LV[rev ? rev.lv : G.lv].n : 'คุณ'} (${SIDE[c]})</span><span class="cap" title="หมากที่กินได้">${cap.map(x => art(x.p & 7, x.p >> 3)).join('')}</span>`;
+    el.innerHTML = `<i style="background:${c ? '#120908' : '#fff3dc'}"></i><span>${c === bot ? 'บอท ' + (G.fen && !rev ? 'ตั้งรับ' : LV[rev ? rev.lv : G.lv].n) : 'คุณ'} (${SIDE[c]})</span><span class="cap" title="หมากที่กินได้">${cap.map(x => art(x.p & 7, x.p >> 3)).join('')}</span>${G.clk && !rev ? `<time class="clock" data-c="${c}"></time>` : ''}`;
     el.classList.toggle('on', !rev && !end && E.turn === c);
   }
   // ข้อความ
   let a, b = '';
   if (rev) { a = view ? 'ดูเกมเก่า ตาที่ ' + view : 'ดูเกมเก่า'; b = slip ? 'จุดพลาด: ควรเดินตามกรอบเขียว' : rev.an && rev.an.bad.length ? 'จุดพลาดอยู่ที่ตา ' + rev.an.bad.map(x => x[0] + 1).sort((p, q) => p - q).join(', ') : 'กด “ถัดไป” เพื่อดูทีละตา'; }
   else if (!live) { a = 'กำลังดูตาที่ ' + view; b = 'แตะกระดานเพื่อกลับไปเล่นต่อ'; }
-  else if (end) { a = end.w < 0 ? 'เสมอ' : end.w === G.me ? 'คุณชนะ!' : 'บอทชนะ'; b = end.t; }
+  else if (end) { a = G.fen ? (end.w === G.me ? 'ไล่จนสำเร็จ!' : 'ยังไล่ไม่จน') : end.w < 0 ? 'เสมอ' : end.w === G.me ? 'คุณชนะ!' : 'บอทชนะ'; b = end.t; }
   else {
     a = busy === 2 ? 'กำลังหาคำใบ้…' : E.turn === G.me ? (h.chk ? 'คุณถูกรุก!' : 'ตาคุณเดิน') : 'บอทกำลังคิด…';
-    b = count ? `ศักดิ์${count.type === 'piece' ? 'หมาก' : 'กระดาน'}: ฝ่าย${SIDE[count.side]}นับ ${count.n} จาก ${count.limit}` : hintM ? 'คำใบ้: ช่องที่มีกรอบเขียว' : `ฝ่าย${SIDE[E.turn]} ตาที่ ${(G.moves.length >> 1) + 1}`;
+    b = G.fen ? `ไล่จนด้วย${DRILL[G.drill[0]]} · นับ ${count.n} จาก ${count.limit}` : count ? `ศักดิ์${count.type === 'piece' ? 'หมาก' : 'กระดาน'}: ฝ่าย${SIDE[count.side]}นับ ${count.n} จาก ${count.limit}` : hintM ? 'คำใบ้: ช่องที่มีกรอบเขียว' : `ฝ่าย${SIDE[E.turn]} ตาที่ ${(G.moves.length >> 1) + 1}`;
   }
   $('msg').className = live && end ? 'end' : ''; $('msg').children[0].textContent = a; $('msg').children[1].textContent = b;
   $('lv').value = G.lv;
-  const st = G.stat[G.lv] || [0, 0, 0]; $('stat').textContent = `สถิติระดับ${LV[G.lv].n}: ชนะ ${st[0]} เสมอ ${st[1]} แพ้ ${st[2]}${G.lv < 3 || !fstate ? '' : ' · ' + { load: 'กำลังโหลดเอนจิน…', on: 'Fairy-Stockfish', off: 'ใช้เอนจินสำรอง' }[fstate]}`;
-  $('undo').disabled = !G.moves.some((_, i) => i % 2 === G.me); $('hint').disabled = !myTurn(); $('give').disabled = !!end || !G.moves.length;
+  const st = G.stat[G.lv] || [0, 0, 0], pr = G.fen && (G.prac[G.drill[0]] || [0, 0]);
+  $('stat').textContent = pr ? `${DRILL[G.drill[0]]}: สำเร็จ ${pr[0]} จาก ${pr[1]} ข้อ` : `สถิติระดับ${LV[G.lv].n}: ชนะ ${st[0]} เสมอ ${st[1]} แพ้ ${st[2]}${!LV[G.lv].o.fs || !fstate ? '' : ' · ' + { load: 'กำลังโหลดเอนจิน…', on: 'Fairy-Stockfish', off: 'ใช้เอนจินสำรอง' }[fstate]}`;
+  $('undo').disabled = !!G.clk || !G.moves.some((_, i) => i % 2 === G.me); $('hint').disabled = !myTurn(); $('give').disabled = !!end || !G.moves.length;
   $('give').textContent = giveArm ? 'ยืนยันแพ้?' : 'ยอมแพ้';
-  $('prev').disabled = view === 0; $('next').disabled = view === hist.length - 1; $('back').hidden = !rev; $('act').hidden = !!rev; $('askb').hidden = !!rev || !cloud || G.share !== undefined || !log.length;
-  $('sty').value = G.pst; $('snd').setAttribute('aria-checked', G.snd); $('flip').setAttribute('aria-checked', G.flip !== (G.me === 1));
+  $('prev').disabled = view === 0; $('next').disabled = view === hist.length - 1; $('back').hidden = !rev; $('act').hidden = !!rev; $('prow').hidden = !!rev || !G.fen; $('clk2').hidden = !!rev || !G.clk; $('askb').hidden = !!rev || !!G.fen || !cloud || G.share !== undefined || !log.length;
+  $('sty').value = G.pst; $('tc').value = G.tc; $('tcn').hidden = (G.clk ? G.clk.min : 0) === G.tc || !!G.fen; showClock(); $('snd').setAttribute('aria-checked', G.snd); $('flip').setAttribute('aria-checked', G.flip !== (G.me === 1));
 }
 function drawMoves() {
   let o = ''; for (let i = 1; i < hist.length; i += 2) o += `<li><span>${(i + 1) / 2}</span>${[i, i + 1].map(j => hist[j] ? `<button data-v="${j}" class="${j === view ? 'cur' : ''}">${label(hist[j], hist[j - 1])}</button>` : '<span></span>').join('')}</li>`;
@@ -932,6 +1008,21 @@ function drawMoves() {
   const c = $('mv').querySelector('.cur'); if (c) $('mv').scrollTop = c.offsetTop - $('mv').offsetTop - 60;
 }
 const all = () => { draw(); drawMoves(); };
+
+// ---------- จับเวลา ----------
+const newClock = () => { G.clk = G.tc && !G.fen ? { min: G.tc, left: [G.tc * 6e4, G.tc * 6e4] } : null; cT = Date.now(); };
+const mmss = t => { t = Math.max(0, Math.ceil(t / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function showClock() {
+  if (!G.clk) return;
+  document.querySelectorAll('.clock').forEach(x => { const t = G.clk.left[x.dataset.c]; x.textContent = mmss(t); x.classList.toggle('low', t < 20000); });
+  $('clk2').textContent = `คุณ ${mmss(G.clk.left[G.me])} · บอท ${mmss(G.clk.left[G.me ^ 1])}`;
+}
+function tick() {                                       // เดินนาฬิกาฝ่ายที่ถึงตา เริ่มหลังขาวเดินตาแรก
+  const n = Date.now(); if (!G.clk || end || rev || !G.moves.length || !cT) { cT = rev ? 0 : n; return; }
+  G.clk.left[E.turn] -= n - cT; cT = n; showClock();
+  if (G.clk.left[E.turn] <= 0) { const c = E.turn; G.clk.left[c] = 0; cancel(); G.over = 't' + c; view = G.moves.length; judge(); finish(); save(); all(); }
+}
+setInterval(tick, 200); addEventListener('pagehide', () => { tick(); save(); });
 
 // ---------- เสียงไม้กระทบ ----------
 let ac; const knock = (f, v = .5, dl = 0) => {
@@ -944,6 +1035,7 @@ let ac; const knock = (f, v = .5, dl = 0) => {
 
 // ---------- เดินเกม ----------
 function play(m) {
+  tick(); if (end) return;
   if (E.turn === G.me && t0u) G.tm[G.moves.length] = Math.min(600, Math.round((Date.now() - t0u) / 1000));
   t0u = Date.now();
   const s = E.turn, prev = hist[hist.length - 1];
@@ -954,24 +1046,39 @@ function play(m) {
   if (end) finish(); save(); all(); if (!end && E.turn !== G.me) ask();
 }
 function finish() {
+  if (G.fen) {
+    if (!G.done && !G.aid) { const a = G.prac[G.drill[0]] ||= [0, 0]; a[1]++; if (end.w === G.me) a[0]++; }
+    G.done = true; knock(end.w === G.me ? 660 : 300, .4, .25); return;
+  }
   if (!G.done) record();
   if (!G.aid && !G.done) { const a = G.stat[G.low] ||= [0, 0, 0]; a[end.w < 0 ? 1 : end.w === G.me ? 0 : 2]++; }
   G.done = true; [523, 659, 784].forEach((f, i) => knock(end.w === G.me ? f : 400 - i * 70, .4, .25 + i * .14));
 }
 function ask() {
   busy = 1; const id = ++req, t0 = Date.now(), l = LV[G.lv], n = G.moves.length;
-  loadFairy(); G.low = Math.min(G.low, G.lv);
+  loadFairy(); G.low = easier(G.low, G.lv);
   // ต้นเกมให้ระดับสูงสุ่มเปิดหมากเล็กน้อย จะได้ไม่ซ้ำทุกเกม
-  const opt = G.lv >= 3 && n < 6 ? { depth: 6, all: true, noise: 24 } : l.o;
+  let opt = G.fen ? { ms: 700, fs: 500 } : G.lv >= 3 && n < 6 ? { depth: 6, all: true, noise: 24 } : l.o;
+  if (G.clk) { const cap = Math.max(80, G.clk.left[E.turn] / 30); opt = { ...opt, ms: Math.min(opt.ms || 1e9, cap) }; if (opt.fs) opt.fs = Math.round(Math.min(opt.fs, cap)); }
   onBot = r => { if (r.id !== id || !busy) return; const go = () => { if (id !== req) return; busy = 0; if (r.fs) G.eng = 'fs'; if (r.move) play(r.move); }; setTimeout(go, Math.max(0, 450 - (Date.now() - t0))); };
-  post({ id, moves: G.moves, opt, ponder: l.ponder, bad: G.lv >= 3 && n >= 6 ? G.learn[E.fen()] : 0 }); draw();
+  post({ id, moves: G.moves, opt, fen: G.fen, ponder: !G.fen && l.ponder, bad: !G.fen && G.lv >= 3 && n >= 6 ? G.learn[E.fen()] : 0 }); draw();
 }
-function cancel() { req++; busy = 0; hintM = 0; sel = -1; giveArm = 0; post({ stop: 1 }); }
-function begin(side) {
-  cancel(); post({ reset: 1 }); G.me = side === 2 ? Math.random() * 2 | 0 : side; G.moves = []; G.over = null; G.done = G.aid = false; G.eng = 'js'; G.tm = {}; rev = null; G.low = G.lv; G.flip = G.me === 1;
-  sync(); view = 0; save(); all(); if (E.turn !== G.me) ask();
+function cancel() { const was = busy; req++; busy = 0; hintM = 0; sel = -1; giveArm = 0; if (was) startBot(); else post({ stop: 1 }); }
+function fresh(me) {
+  cancel(); post({ reset: 1 }); G.me = me; G.moves = []; G.over = null; G.done = G.aid = false; G.eng = 'js'; G.tm = {}; rev = null; G.low = G.lv; G.flip = me === 1;
+  newClock(); loadFairy(); t0u = Date.now(); sync(); view = 0; save(); all(); if (E.turn !== G.me) ask();
 }
-$('new').onclick = () => $('dlg').showModal(); $('cx').onclick = () => $('dlg').close();
+function begin(side) { G.fen = G.drill = null; fresh(side === 2 ? Math.random() * 2 | 0 : side); }
+function drill(k, i) {                                  // ฝึกไล่จน: ถือขาว บอทเหลือขุนตัวเดียว
+  const L = ENDGAMES[k]; if (i == null) { const o = G.drill && G.drill[0] === k ? G.drill[1] : -1; i = (o + 1 + (o < 0 ? Math.random() * L.length | 0 : 0)) % L.length; }
+  G.fen = L[i][0]; G.drill = [k, i]; fresh(0);
+}
+$('drl').innerHTML = Object.keys(DRILL).map(k => `<button data-k="${k}">${DRILL[k]}<small>นับ ${DLIM[k]}</small></button>`).join('');
+$('drl').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { $('dlg').close(); drill(b.dataset.k); } };
+$('again').onclick = () => drill(...G.drill); $('nextd').onclick = () => drill(G.drill[0]);
+$('tc').innerHTML = [0, 3, 5, 10, 15, 30].map(m => `<option value="${m}">${m ? `ฝ่ายละ ${m} นาที` : 'ไม่จับเวลา'}</option>`).join('');
+$('tc').onchange = e => { G.tc = +e.target.value; if (!G.moves.length) newClock(); save(); draw(); };
+$('new').onclick = () => { $('dtc').textContent = G.tc ? `จับเวลาฝ่ายละ ${G.tc} นาที (เปลี่ยนได้ในตั้งค่า)` : 'ไม่จับเวลา (เปลี่ยนได้ในตั้งค่า)'; $('dlg').showModal(); }; $('cx').onclick = () => $('dlg').close();
 $('dlg').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { $('dlg').close(); begin(+b.dataset.s); } else if (e.target === $('dlg')) $('dlg').close(); };
 $('dlg').querySelectorAll('.pick').forEach((b, i) => b.innerHTML = art(6, i, 0) + `<span>ฝ่าย${SIDE[i]}${i ? '' : ' (เดินก่อน)'}</span>`);
 $('undo').onclick = () => {
@@ -980,7 +1087,7 @@ $('undo').onclick = () => {
 };
 $('hint').onclick = () => {
   if (!myTurn()) return; busy = 2; G.aid = true; const id = ++req;
-  onBot = r => { if (r.id !== id) return; busy = 0; hintM = r.move; draw(); }; post({ id, moves: G.moves, opt: { ms: 1500, fs: 1000 } }); draw();
+  onBot = r => { if (r.id !== id) return; busy = 0; hintM = r.move; draw(); }; post({ id, moves: G.moves, fen: G.fen, opt: { ms: 1500, fs: 1000 } }); draw();
 };
 $('flip').onclick = () => { G.flip = !G.flip; save(); draw(); };
 $('give').onclick = () => {
@@ -990,7 +1097,7 @@ $('give').onclick = () => {
 $('sty').innerHTML = STY.map((n, i) => `<option value="${i}">${n}</option>`).join('');
 $('sty').onchange = e => { G.pst = +e.target.value; save(); draw(); };
 $('snd').onclick = () => { G.snd = !G.snd; save(); draw(); knock(420); };
-$('lv').innerHTML = LV.map((l, i) => `<option value="${i}">ระดับ${l.n} (${l.d})</option>`).join('');
+$('lv').innerHTML = ORD.map(i => `<option value="${i}">ระดับ${LV[i].n} (${LV[i].d})</option>`).join('');
 $('lv').onchange = e => { G.lv = +e.target.value; loadFairy(); if (!G.moves.length) G.low = G.lv; save(); if (busy === 1) { cancel(); ask(); } draw(); };
 const go = v => { view = Math.max(0, Math.min(hist.length - 1, v)); sel = -1; all(); };
 $('prev').onclick = () => go(view - 1); $('next').onclick = () => go(view + 1);
@@ -1051,17 +1158,45 @@ function learn(g) {
   const X = MakrukEngine(WEIGHTS); g.mv.forEach((m, i) => { if (i >= 6 && i < 44 && X.turn !== g.me) { const a = G.learn[X.fen()] ||= []; if (!a.includes(m) && a.length < 3) a.push(m); } X.make(m); });
   const k = Object.keys(G.learn); while (k.length > 500) delete G.learn[k.shift()];
 }
-function scan(g) {                                      // หาจุดพลาดของผู้เล่นเบื้องหลัง
-  if (g.mv.length < 6) return flush();
-  let w; try { w = new Worker(URL.createObjectURL(new Blob([wsrc], { type: 'text/javascript' }))); } catch { return flush(); }
-  w.onerror = () => { w.terminate(); flush(); };
-  w.onmessage = e => {
-    w.terminate(); const o = e.data.scan, L = []; for (let i = g.me; i < g.mv.length; i += 2) L.push([i, o[i][1], o[i][1] === g.mv[i] ? 0 : Math.max(0, o[i][0] + o[i + 1][0])]);
-    g.an = { avg: Math.round(L.reduce((a, b) => a + b[2], 0) / L.length), n: L.filter(x => x[2] >= 150).length, bad: L.filter(x => x[2] >= 150).sort((a, b) => b[2] - a[2]).slice(0, 5) };
-    saveLog(); if (document.body.classList.contains('stats')) drawStats(); flush();
-  };
-  w.postMessage({ scan: 1, id: 0, moves: g.mv });
+let scanQ = [], scanning = false;
+function scan(g) { if (g.mv.length < 6) return flush(); scanQ.push(g); if (!scanning) runScan(); }
+function runScan() {                                    // หาจุดพลาดของผู้เล่นเบื้องหลัง ทีละเกม
+  const g = scanQ.shift(); scanning = !!g; if (!g) return;
+  needFairy(() => {
+    const next = () => { flush(); runScan(); }; let w;
+    try {
+      w = newWorker(d => {
+        w.terminate(); const o = d.scan, L = []; for (let i = g.me; i < g.mv.length; i += 2) L.push([i, o[i][1], o[i][1] === g.mv[i] ? 0 : Math.max(0, o[i][0] + o[i + 1][0])]);
+        g.an = { avg: Math.round(L.reduce((a, b) => a + b[2], 0) / L.length), n: L.filter(x => x[2] >= 150).length, bad: L.filter(x => x[2] >= 150).sort((a, b) => b[2] - a[2]).slice(0, 5) };
+        saveLog(); if (document.body.classList.contains('stats')) drawStats(); next();
+      }, next);
+      w.postMessage({ scan: 1, id: 0, moves: g.mv });
+    } catch { next(); }
+  });
 }
+setTimeout(() => log.filter(g => !g.an && g.mv.length >= 6).slice(0, 5).forEach(scan), 4000);   // เกมที่ปิดหน้าไปก่อนวิเคราะห์เสร็จ
+
+// ---------- สำรองและกู้คืน ----------
+const backup = () => 'MKB1' + JSON.stringify({ stat: G.stat, prac: G.prac, learn: G.learn, nick: G.nick, log });
+function readBackup(t) {                                // รับเฉพาะข้อมูลที่ตรวจแล้วว่าถูกต้อง
+  t = t.trim(); if (!t.startsWith('MKB1')) return null; let d; try { d = JSON.parse(t.slice(4)); } catch { return null; }
+  const num = x => Number.isFinite(+x) ? Math.max(0, Math.round(+x)) : 0, X = MakrukEngine(WEIGHTS), o = { stat: {}, prac: {}, learn: {}, log: [], nick: String(d.nick || '').slice(0, 24) };
+  LV.forEach((_, i) => { const a = d.stat && d.stat[i]; if (Array.isArray(a)) o.stat[i] = [0, 1, 2].map(j => num(a[j])); });
+  Object.keys(DRILL).forEach(k => { const a = d.prac && d.prac[k]; if (Array.isArray(a)) o.prac[k] = [num(a[0]), num(a[1])]; });
+  for (const [k, v] of Object.entries(d.learn || {}).slice(0, 500)) if (/^[pmsnrkPMSNRK1-8/]+ [wb]$/.test(k) && Array.isArray(v)) o.learn[k] = v.slice(0, 3).map(num);
+  for (const g of Array.isArray(d.log) ? d.log.slice(0, 150) : []) try {
+    X.load(X.START); const mv = g.mv.map(m => { if (!X.legal().includes(m)) throw 0; X.make(m); return m; }), a = g.an;
+    if (!LV[g.lv] || ![0, 1].includes(g.me) || ![-1, 0, 1].includes(g.res) || !/^\w{1,30}$/.test(g.id)) continue;
+    o.log.push({ id: g.id, t: num(g.t), lv: +g.lv, me: g.me, res: g.res, why: String(g.why || '').slice(0, 60), mv, tm: Object.fromEntries(Object.entries(g.tm || {}).map(([k, v]) => [num(k), num(v)])), aid: !!g.aid, eng: g.eng === 'fs' ? 'fs' : 'js', avg: num(g.avg), sent: g.sent ? 1 : undefined, an: a && Array.isArray(a.bad) ? { avg: num(a.avg), n: num(a.n), bad: a.bad.slice(0, 5).map(x => x.slice(0, 3).map(num)) } : undefined });
+  } catch {}
+  return o;
+}
+let pend = null; const bsay = t => $('bn').textContent = t;
+$('bc').onclick = async () => { try { await navigator.clipboard.writeText(backup()); bsay('คัดลอกแล้ว เก็บข้อความนี้ไว้ในที่ปลอดภัย'); } catch { bsay('คัดลอกไม่ได้ในเบราว์เซอร์นี้'); } };
+$('bf').hidden = self !== top; $('bf').onclick = () => { const a = document.createElement('a'), d = new Date(); a.href = URL.createObjectURL(new Blob([backup()], { type: 'text/plain' })); a.download = `makruk-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.txt`; a.click(); bsay('บันทึกไฟล์แล้ว'); };
+const preview = () => { const t = $('rt').value; pend = t ? readBackup(t) : null; $('rg').disabled = !pend; bsay(!t ? '' : pend ? `พบบันทึก ${pend.log.length} เกม กดกู้คืนเพื่อแทนที่สถิติในเครื่องนี้` : 'ข้อมูลสำรองไม่ถูกต้อง'); };
+$('rt').oninput = preview; $('ri').onchange = async e => { const f = e.target.files[0]; if (f) { $('rt').value = await f.text(); preview(); } e.target.value = ''; };
+$('rg').onclick = () => { const p = pend; if (!p) return; Object.assign(G, { stat: p.stat, prac: p.prac, learn: p.learn, nick: p.nick }); log = p.log; saveLog(); save(); $('rt').value = ''; pend = null; $('rg').disabled = true; draw(); drawStats(); bsay(`กู้คืนแล้ว ${p.log.length} เกม`); };
 let sending = false;
 async function flush() {                                // ส่งเฉพาะเมื่อผู้เล่นอนุญาต
   if (!cloud || G.share !== true || sending) return; sending = true;
@@ -1088,7 +1223,7 @@ function drawNote() {                                   // ไม่วาดร
 function drawStats() {
   const T = [0, 0, 0]; Object.values(G.stat).forEach(a => a.forEach((x, i) => T[i] += x)); const all = T[0] + T[1] + T[2], an = log.filter(g => g.an);
   $('big').innerHTML = [[all, 'เกม'], [all ? Math.round(T[0] / all * 100) + '%' : '–', 'ชนะ'], [an.length ? (an.reduce((a, g) => a + g.an.n, 0) / an.length).toFixed(1) : '–', 'พลาด/เกม'], [log.length ? Math.round(log.reduce((a, g) => a + g.avg, 0) / log.length) : '–', 'วินาที/ตา']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
-  $('lvs').innerHTML = LV.map((l, i) => { const a = G.stat[i] || [0, 0, 0], n = a[0] + a[1] + a[2] || 1; return `<div class="lvb"><b>${l.n}</b><div>${a.map((x, j) => `<i style="width:${x / n * 100}%;background:${['#12a190', '#f2c14e', '#e2644c'][j]}"></i>`).join('')}</div><small>ชนะ ${a[0]} เสมอ ${a[1]} แพ้ ${a[2]}</small></div>`; }).join('') + '<p>เกมที่ใช้คำใบ้หรือย้อนตาไม่นับแพ้ชนะ</p>';
+  $('lvs').innerHTML = ORD.map(i => { const l = LV[i], a = G.stat[i] || [0, 0, 0], n = a[0] + a[1] + a[2] || 1; return `<div class="lvb"><b>${l.n}</b><div>${a.map((x, j) => `<i style="width:${x / n * 100}%;background:${['#12a190', '#f2c14e', '#e2644c'][j]}"></i>`).join('')}</div><small>ชนะ ${a[0]} เสมอ ${a[1]} แพ้ ${a[2]}</small></div>`; }).join('') + '<p>เกมที่ใช้คำใบ้หรือย้อนตาไม่นับแพ้ชนะ</p>' + (Object.keys(G.prac).length ? '<h3>ฝึกไล่จน</h3><dl>' + Object.keys(DRILL).filter(k => G.prac[k]).map(k => `<dt>${DRILL[k]}</dt><dd>สำเร็จ ${G.prac[k][0]} จาก ${G.prac[k][1]}</dd>`).join('') + '</dl>' : '');
   $('log').innerHTML = log.slice(0, 20).map((g, i) => { const [c, n] = RES[g.res], d = new Date(g.t); return `<li><span><b class="${c}">${n}</b> ระดับ${LV[g.lv].n} · ${Math.ceil(g.mv.length / 2)} ตา${g.aid ? ' · มีตัวช่วย' : ''}<small>${d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} ${d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} · ${g.an ? (g.an.n ? `พลาดหนัก ${g.an.n} ครั้ง` : 'ไม่มีจุดพลาดหนัก') : g.mv.length < 6 ? 'เกมสั้นเกินวิเคราะห์' : 'กำลังวิเคราะห์'}</small></span><button data-r="${i}">ดูเกม</button><button data-c="${i}">คัดลอก</button></li>`; }).join('') || '<li><p>ยังไม่มีเกมที่เล่นจบ เล่นจบแล้วจะขึ้นที่นี่พร้อมจุดที่พลาด</p></li>';
   if (document.activeElement !== $('nick')) $('nick').value = G.nick;
   drawNote();
@@ -1099,11 +1234,11 @@ $('log').onclick = async e => {
   if (c) { const g = log[+c.dataset.c], t = ['MR1', (G.nick || '-').replace(/\|/g, ' '), 'lv' + g.lv, 'me' + g.me, 'res' + g.res, (g.aid ? 'aid' : 'solo') + (g.eng === 'fs' ? '-fs' : ''), pack(g.mv)].join('|'); let ok = true; try { await navigator.clipboard.writeText(t); } catch { ok = false; } c.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้'; setTimeout(() => c.textContent = 'คัดลอก', 1800); }
 };
 function review(g) {
-  cancel(); rev = g; const X = MakrukEngine(WEIGHTS); hist = [{ pcs: startPieces(), m: 0 }];
+  tick(); cancel(); rev = g; cT = 0; const X = MakrukEngine(WEIGHTS); hist = [{ pcs: startPieces(), m: 0 }];
   for (const m of g.mv) { X.make(m); hist.push({ pcs: step(hist[hist.length - 1].pcs, m), m, chk: X.inCheck() }); }
   view = g.an && g.an.bad.length ? Math.min(...g.an.bad.map(x => x[0])) : 0; location.hash = '#play'; all();
 }
-$('back').onclick = () => { rev = null; sync(); view = G.moves.length; all(); if (!end && E.turn !== G.me) ask(); };
+$('back').onclick = () => { rev = null; cT = t0u = Date.now(); sync(); view = G.moves.length; all(); if (!end && E.turn !== G.me) ask(); };
 
 // ---------- วิธีเดิน ----------
 const WALK = [
@@ -1144,7 +1279,9 @@ const boot = d => {
   if (s && Array.isArray(s.moves)) G = { ...G, ...s };
   if (!LV[G.lv]) G.lv = 3;
   if (!STY[G.pst]) G.pst = 0; if (G.names) G.pst = 1; delete G.names;
-  try { E.load(E.START); for (const m of G.moves) { if (!E.legal().includes(m)) throw 0; E.make(m); } } catch { G.moves = []; G.over = null; G.done = false; }
+  if (G.fen && !(G.drill && ENDGAMES[G.drill[0]] && ENDGAMES[G.drill[0]].some(x => x[0] === G.fen))) { G.fen = G.drill = null; G.moves = []; }
+  if (G.clk && !(Array.isArray(G.clk.left) && G.clk.left.every(Number.isFinite))) G.clk = null; cT = Date.now();
+  try { E.load(G.fen || E.START); for (const m of G.moves) { if (!E.legal().includes(m)) throw 0; E.make(m); } } catch { G.moves = []; G.over = null; G.done = false; }
   sync(); view = G.moves.length; t0u = Date.now(); all(); if (location.hash === '#stats') drawStats(); loadFairy(); if (!end && E.turn !== G.me) ask();
 };
 window.claude?.hot?.snapshot?.(() => G);
