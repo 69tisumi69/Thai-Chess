@@ -16,6 +16,7 @@ with sync_playwright() as p:
     G = lambda: json.loads(g.evaluate("localStorage['makruk-v1']"))
     mine = lambda t=20000: g.wait_for_function("(m => m.className === 'end' || /ตาคุณ|คุณถูก/.test(m.textContent))(document.querySelector('#msg'))", timeout=t)
     def mv(a, z):
+        g.wait_for_selector('#board')
         q = g.locator('#board').bounding_box()
         for s in (a, z): g.mouse.click(q['x'] + ('abcdefgh'.index(s[0]) + .5) * q['width'] / 8, q['y'] + (8.5 - int(s[1])) * q['height'] / 8)
     def fairy(): g.wait_for_function("/Fairy/.test(document.querySelector('#stat').textContent)", timeout=20000)
@@ -35,7 +36,7 @@ with sync_playwright() as p:
     mv('d1', 'c2'); g.wait_for_timeout(700); g.click('#undo'); g.select_option('#lv', '3'); t = time.time(); mv('d1', 'c2'); g.wait_for_timeout(60); mine(); d = time.time() - t
     ok('ย้อนตาแล้วไม่ต้องรอความคิดเดิม', d < 2.5, f'{d:.1f} วินาที')
     # จับเวลา
-    g.click('#set-b'); g.select_option('#tc', '3'); ok('บอกว่าเริ่มเกมหน้า', g.locator('#tcn').is_visible()); g.keyboard.press('Escape'); ok('เกมเดิมไม่จับเวลา', g.locator('.clock').count() == 0)
+    g.click('nav a[href="#options"]'); g.select_option('#tc', '3'); ok('บอกว่าเริ่มเกมหน้า', g.locator('#tcn').is_visible()); g.click('nav a[href="#play"]'); ok('เกมเดิมไม่จับเวลา', g.locator('.clock').count() == 0)
     g.click('#new'); g.click('[data-s="0"]'); g.wait_for_timeout(1200); ok('นาฬิกาเริ่มหลังเดินตาแรก', g.locator('.clock').all_inner_texts() == ['3:00', '3:00'])
     mv('a3', 'a4'); g.wait_for_timeout(60); mine(); g.wait_for_timeout(2300); ok('เวลาเดิน', g.locator('.clock').nth(1).inner_text() in ('2:57', '2:58'), str(g.locator('.clock').all_inner_texts())); ok('ปิดย้อนตา', g.locator('#undo').is_disabled())
     g.screenshot(path='/tmp/clock.png'); g.reload(); g.wait_for_timeout(300); ok('เปิดใหม่เวลายังอยู่', g.locator('.clock').nth(1).inner_text() in ('2:56', '2:57', '2:58'))
@@ -52,7 +53,7 @@ with sync_playwright() as p:
         ok('ฝึก ' + k, 'ไล่จนสำเร็จ' in msg(), msg() + ' ' + g.locator('#mv button').last.inner_text())
     g.click('#nextd'); g.wait_for_timeout(200); ok('ข้อต่อไป', g.locator('#mv button').count() == 0); g.reload(); g.wait_for_timeout(300); ok('ฝึกค้างไว้เปิดใหม่ได้', 'ไล่จนด้วย' in msg(), msg())
     # วิเคราะห์ + สำรอง
-    g.click('#set-b'); g.select_option('#tc', '0'); g.keyboard.press('Escape'); g.select_option('#lv', '0'); g.click('#new'); g.click('[data-s="0"]')
+    g.click('nav a[href="#options"]'); g.select_option('#tc', '0'); g.click('nav a[href="#play"]'); g.select_option('#lv', '0'); g.click('#new'); g.click('[data-s="0"]')
     for m in [('a3', 'a4'), ('h3', 'h4'), ('b1', 'd2'), ('b3', 'b4')]: mv(*m); g.wait_for_timeout(60); mine()
     g.click('#give'); g.click('#give'); g.click('nav a[href="#stats"]')
     g.wait_for_function("JSON.parse(localStorage['makruk-log']).every(x => x.an || x.mv.length < 6)", timeout=60000); ok('วิเคราะห์เสร็จ', True)
@@ -64,10 +65,10 @@ with sync_playwright() as p:
     g.set_input_files('#ri', d.value.path()); g.wait_for_timeout(300); g.click('#rg'); g.wait_for_timeout(200); ok('กู้คืนครบ', g.locator('#log button').count() == 2 * n, g.locator('#bn').inner_text())
     # โหลด Fairy ไม่ได้
     c2 = b.new_context(viewport={'width': 844, 'height': 390}, service_workers='block'); g = c2.new_page(); g.route('**/fairy-engine.js*', lambda r: r.abort()); g.goto('http://127.0.0.1:8767/'); g.wait_for_function("/สำรอง/.test(document.querySelector('#stat').textContent)")
-    g.click('#set-b'); g.select_option('#tc', '10'); g.keyboard.press('Escape'); mv('a3', 'a4'); g.wait_for_timeout(60); mine(); ok('บอทสำรองเดินได้', g.locator('#mv button').count() == 2); ok('นาฬิกาบนมือถือแนวนอน', g.locator('#clk2').is_visible(), g.locator('#clk2').inner_text()); g.screenshot(path='/tmp/land.png')
+    g.click('nav a[href="#options"]'); g.select_option('#tc', '10'); g.click('nav a[href="#play"]'); mv('a3', 'a4'); g.wait_for_timeout(60); mine(); ok('บอทสำรองเดินได้', g.locator('#mv button').count() == 2); ok('นาฬิกาบนมือถือแนวนอน', g.locator('#clk2').is_visible(), g.locator('#clk2').inner_text()); g.screenshot(path='/tmp/land.png')
     for w, h in [(360, 640), (390, 844), (820, 1100), (1280, 760)]:
         g.set_viewport_size({'width': w, 'height': h})
-        for t in ('play', 'stats', 'rules'):
+        for t in ('play', 'stats', 'rules', 'options'):
             g.click(f'nav a[href="#{t}"]'); g.wait_for_timeout(80)
             if g.evaluate('document.documentElement.scrollWidth') > w: ok(f'ล้นจอ {w} {t}', False)
     g.click('nav a[href="#play"]'); g.set_viewport_size({'width': 390, 'height': 700}); g.click('#new'); g.wait_for_timeout(150); g.screenshot(path='/tmp/dlg.png')
